@@ -18,7 +18,7 @@ jobs:
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
 
       - name: Cache cargo registry and build artifacts
         uses: Swatinem/rust-cache@v2
@@ -35,7 +35,7 @@ jobs:
           stellar --version
 
       - name: Build contract to WASM
-        run: cargo build --target wasm32-unknown-unknown --release
+        run: cargo build --target wasm32v1-none --release
 
       - name: Deploy to Testnet
         run: |
@@ -47,7 +47,7 @@ jobs:
           
           # Deploy contract
           CONTRACT_ID=$(stellar contract deploy \
-            --wasm target/wasm32-unknown-unknown/release/payment_router.wasm \
+            --wasm target/wasm32v1-none/release/payment_router.wasm \
             --source deployer \
             --network testnet)
           

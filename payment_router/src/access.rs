@@ -309,6 +309,7 @@ pub fn sorted_multisig_signers(env: &Env, signers: &Vec<Address>) -> Vec<Address
 fn multisig_config_hash(env: &Env, signers: &Vec<Address>, threshold: u32) -> BytesN<32> {
     env.crypto()
         .sha256(&(signers.clone(), threshold).to_xdr(env))
+        .into()
 }
 
 pub fn approve_multisig_config(

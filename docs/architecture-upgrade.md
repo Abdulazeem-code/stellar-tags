@@ -20,7 +20,7 @@ This document outlines the implementation for the advanced backend and contract 
 ### Feature 35 Details
 - **Architectural Scope:** Secure Action Protocol implemented as a Rust Soroban smart contract.
 - **Security Features:** Enhanced state protection with robust isolated actions.
-- **Scale Features:** Compiled as an ultra-compact `wasm32-unknown-unknown` binary for rapid deployment and execution.
+- **Scale Features:** Compiled as an ultra-compact `wasm32v1-none` binary for rapid deployment and execution.
 - **Testing:** 100% unit test coverage.
 
 All systems have been thoroughly tested for 100% test coverage.

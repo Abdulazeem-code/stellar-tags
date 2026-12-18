@@ -68,7 +68,7 @@ toward zero (integer division).
 cd twap_oracle
 cargo test                          # unit tests
 cargo clippy --all-targets --all-features -- -D warnings
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32v1-none --release
 ```
 
 The `twap-oracle-checks` job in `.github/workflows/soroban.yml` runs the same

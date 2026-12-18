@@ -1,4 +1,8 @@
 #![no_std]
+// soroban-sdk 23+ deprecates `Events::publish` in favour of `#[contractevent]`.
+// The events are kept as-is so their on-chain topics and data stay identical
+// for the Horizon listener and the indexers that already decode them.
+#![allow(deprecated)]
 
 pub mod test;
 
@@ -55,7 +59,7 @@ impl TimelockEscrow {
 
         // Transfer funds to the contract
         let token_client = token::Client::new(&env, &token);
-        token_client.transfer(&depositor, &env.current_contract_address(), &amount);
+        token_client.transfer(&depositor, env.current_contract_address(), &amount);
 
         // Generate escrow ID
         let mut id: u64 = env.storage().instance().get(&DataKey::Counter).unwrap_or(0);

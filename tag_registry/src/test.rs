@@ -141,20 +141,49 @@ fn owners_are_limited_to_five_tags_and_can_renew() {
 fn publishes_register_transfer_renew_and_release_events() {
     let f = Fixture::new();
     let tag = f.tag("alice");
+    // soroban-sdk 22+ only keeps the latest invocation's events, so collect
+    // them after each call.
+    let names_of_last_call = |f: &Fixture| -> std::vec::Vec<Symbol> {
+        all_events(&f.env)
+            .iter()
+            .map(|(_, topics, _)| topics.get(0).unwrap().try_into_val(&f.env).unwrap())
+            .collect()
+    };
+    let mut event_names: std::vec::Vec<Symbol> = std::vec::Vec::new();
     f.client.register(&f.alice, &tag);
+    event_names.extend(names_of_last_call(&f));
     f.client.transfer(&tag, &f.bob);
+    event_names.extend(names_of_last_call(&f));
     f.client.renew(&tag);
+    event_names.extend(names_of_last_call(&f));
     f.client.release(&tag);
-
-    let event_names: std::vec::Vec<Symbol> = f
-        .env
-        .events()
-        .all()
-        .iter()
-        .map(|(_, topics, _)| topics.get(0).unwrap().try_into_val(&f.env).unwrap())
-        .collect();
+    event_names.extend(names_of_last_call(&f));
     assert!(event_names.contains(&symbol_short!("register")));
     assert!(event_names.contains(&symbol_short!("transfer")));
     assert!(event_names.contains(&symbol_short!("renew")));
     assert!(event_names.contains(&symbol_short!("release")));
+}
+
+/// soroban-sdk 23+ hands test events back as XDR. Rebuild the
+/// `(contract, topics, data)` tuples these tests were written against.
+fn all_events(
+    env: &soroban_sdk::Env,
+) -> soroban_sdk::Vec<(
+    soroban_sdk::Address,
+    soroban_sdk::Vec<soroban_sdk::Val>,
+    soroban_sdk::Val,
+)> {
+    use soroban_sdk::{xdr, Address, TryFromVal, Val, Vec};
+    let mut out = Vec::new(env);
+    for event in env.events().all().events() {
+        let xdr::ContractEventBody::V0(body) = &event.body;
+        let contract = event.contract_id.clone().expect("contract event");
+        let address = Address::try_from_val(env, &xdr::ScAddress::Contract(contract)).unwrap();
+        let mut topics = Vec::new(env);
+        for topic in &body.topics {
+            topics.push_back(Val::try_from_val(env, topic).unwrap());
+        }
+        out.push_back((address, topics, Val::try_from_val(env, &body.data).unwrap()));
+    }
+    out
 }

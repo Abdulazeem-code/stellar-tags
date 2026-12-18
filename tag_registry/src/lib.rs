@@ -1,4 +1,8 @@
 #![no_std]
+// soroban-sdk 23+ deprecates `Events::publish` in favour of `#[contractevent]`.
+// The events are kept as-is so their on-chain topics and data stay identical
+// for the Horizon listener and the indexers that already decode them.
+#![allow(deprecated)]
 
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, Address, Env, String, Vec,

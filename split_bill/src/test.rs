@@ -50,7 +50,7 @@ fn set_time(env: &Env, ts: u64) {
 }
 
 fn has_event(env: &Env, contract_id: &Address, name: &str, id: u64) -> bool {
-    env.events().all().iter().any(|(addr, topics, _)| {
+    all_events(env).iter().any(|(addr, topics, _)| {
         if &addr != contract_id || topics.len() != 2 {
             return false;
         }
@@ -83,8 +83,12 @@ fn full_payment_releases_funds_and_zero_balance() {
     let id = s
         .client
         .create(&s.organiser, &s.recipient, &s.token.address, &shares, &200);
+    // soroban-sdk 22+ only keeps the latest invocation's events, so check
+    // each one straight after the call that emits it.
+    assert!(has_event(&s.env, &s.contract_id, "created", id));
 
     s.client.pay(&id, &alice);
+    assert!(has_event(&s.env, &s.contract_id, "paid", id));
     assert_eq!(s.token.balance(&s.contract_id), 40);
     assert_eq!(s.token.balance(&s.recipient), 0);
     let bill = s.client.get(&id).unwrap();
@@ -93,15 +97,12 @@ fn full_payment_releases_funds_and_zero_balance() {
     assert!(!bill.paid.get(bob.clone()).unwrap());
 
     s.client.pay(&id, &bob);
+    assert!(has_event(&s.env, &s.contract_id, "released", id));
     assert_eq!(s.token.balance(&s.recipient), 100);
     assert_eq!(s.token.balance(&s.contract_id), 0);
     let bill = s.client.get(&id).unwrap();
     assert_eq!(bill.status, BillStatus::Completed);
     assert!(bill.paid.get(bob).unwrap());
-
-    assert!(has_event(&s.env, &s.contract_id, "created", id));
-    assert!(has_event(&s.env, &s.contract_id, "paid", id));
-    assert!(has_event(&s.env, &s.contract_id, "released", id));
 }
 
 #[test]
@@ -134,6 +135,7 @@ fn partial_payment_then_refund_after_deadline() {
 
     set_time(&s.env, 151);
     s.client.refund(&id);
+    assert!(has_event(&s.env, &s.contract_id, "refunded", id));
 
     assert_eq!(s.token.balance(&alice), 100);
     assert_eq!(s.token.balance(&bob), 100);
@@ -143,7 +145,6 @@ fn partial_payment_then_refund_after_deadline() {
 
     let bill = s.client.get(&id).unwrap();
     assert_eq!(bill.status, BillStatus::Refunded);
-    assert!(has_event(&s.env, &s.contract_id, "refunded", id));
 }
 
 #[test]
@@ -239,11 +240,11 @@ fn cancel_before_first_payment_succeeds_and_zero_balance() {
         .create(&s.organiser, &s.recipient, &s.token.address, &shares, &200);
 
     s.client.cancel(&s.organiser, &id);
+    assert!(has_event(&s.env, &s.contract_id, "canceled", id));
 
     let bill = s.client.get(&id).unwrap();
     assert_eq!(bill.status, BillStatus::Cancelled);
     assert_eq!(s.token.balance(&s.contract_id), 0);
-    assert!(has_event(&s.env, &s.contract_id, "canceled", id));
 }
 
 #[test]
@@ -306,4 +307,28 @@ fn get_returns_shares_paid_and_status() {
     assert!(view.paid.get(alice).unwrap());
     assert!(!view.paid.get(bob).unwrap());
     assert_eq!(view.status, BillStatus::Open);
+}
+
+/// soroban-sdk 23+ hands test events back as XDR. Rebuild the
+/// `(contract, topics, data)` tuples these tests were written against.
+fn all_events(
+    env: &soroban_sdk::Env,
+) -> soroban_sdk::Vec<(
+    soroban_sdk::Address,
+    soroban_sdk::Vec<soroban_sdk::Val>,
+    soroban_sdk::Val,
+)> {
+    use soroban_sdk::{xdr, Address, TryFromVal, Val, Vec};
+    let mut out = Vec::new(env);
+    for event in env.events().all().events() {
+        let xdr::ContractEventBody::V0(body) = &event.body;
+        let contract = event.contract_id.clone().expect("contract event");
+        let address = Address::try_from_val(env, &xdr::ScAddress::Contract(contract)).unwrap();
+        let mut topics = Vec::new(env);
+        for topic in &body.topics {
+            topics.push_back(Val::try_from_val(env, topic).unwrap());
+        }
+        out.push_back((address, topics, Val::try_from_val(env, &body.data).unwrap()));
+    }
+    out
 }

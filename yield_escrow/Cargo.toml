@@ -11,10 +11,10 @@ crate-type = ["cdylib", "rlib"]
 testutils = ["soroban-sdk/testutils"]
 
 [dependencies]
-soroban-sdk = "20.0.0"
+soroban-sdk = "27.0.1"
 # Pinned alongside the payment router: stellar-xdr 20.x needs the 1.3.2
 # arbitrary/derive_arbitrary pair, newer releases fail to compile.
-derive_arbitrary = "=1.3.2"
+derive_arbitrary = "1.3.2"
 
 # Reuse the same vendored ethnum pin as the payment router: the toolchain used
 # by CI does not build the upstream 1.x releases, and keeping both contracts on
@@ -23,9 +23,9 @@ derive_arbitrary = "=1.3.2"
 ethnum = { path = "../payment_router/ethnum-patch" }
 
 [dev-dependencies]
-soroban-sdk = { version = "20.0.0", features = ["testutils"] }
-arbitrary = "=1.3.2"
-derive_arbitrary = "=1.3.2"
+soroban-sdk = { version = "27.0.1", features = ["testutils"] }
+arbitrary = "1.3.2"
+derive_arbitrary = "1.3.2"
 
 [profile.release]
 opt-level = "z"

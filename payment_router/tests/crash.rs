@@ -12,13 +12,15 @@ fn test_fuzz_crash() {
     println!("2: initialize");
     let admin = Address::generate(&env);
     let treasury = Address::generate(&env);
-    let contract_id = env.register_contract(None, PaymentRouter);
+    let contract_id = env.register(PaymentRouter, ());
     let client = PaymentRouterClient::new(&env, &contract_id);
     client.initialize(&admin, &treasury, &100, &1000000, &1000000000000000);
 
     println!("3: sac mint");
     let token_admin = Address::generate(&env);
-    let token_address = env.register_stellar_asset_contract(token_admin);
+    let token_address = env
+        .register_stellar_asset_contract_v2(token_admin)
+        .address();
     let sac = soroban_sdk::token::StellarAssetClient::new(&env, &token_address);
     let senders: Vec<Address> = (0..4).map(|_| Address::generate(&env)).collect();
     for sender in &senders {

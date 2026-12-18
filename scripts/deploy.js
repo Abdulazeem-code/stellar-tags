@@ -50,28 +50,28 @@ const PROXY_DIR = path.join(ROOT_DIR, 'payment_proxy');
 const DEFAULT_WASM_PATH = path.join(
   CONTRACT_DIR,
   'target',
-  'wasm32-unknown-unknown',
+  'wasm32v1-none',
   'release',
   'payment_router.wasm'
 );
 const DEFAULT_OPTIMIZED_WASM_PATH = path.join(
   CONTRACT_DIR,
   'target',
-  'wasm32-unknown-unknown',
+  'wasm32v1-none',
   'release',
   'payment_router.optimized.wasm'
 );
 const DEFAULT_PROXY_WASM_PATH = path.join(
   PROXY_DIR,
   'target',
-  'wasm32-unknown-unknown',
+  'wasm32v1-none',
   'release',
   'payment_proxy.wasm'
 );
 const DEFAULT_PROXY_OPTIMIZED_WASM_PATH = path.join(
   PROXY_DIR,
   'target',
-  'wasm32-unknown-unknown',
+  'wasm32v1-none',
   'release',
   'payment_proxy.optimized.wasm'
 );
@@ -268,13 +268,13 @@ const compileAndOptimizeWasm = (options = {}) => {
   console.log('🔨 Compiling Soroban smart contract...');
 
   if (options.dryRun) {
-    console.log('   [Dry Run] cargo build --target wasm32-unknown-unknown --release in payment_router');
+    console.log('   [Dry Run] cargo build --target wasm32v1-none --release in payment_router');
     console.log('   [Dry Run] stellar contract optimize --wasm ...');
     return DEFAULT_OPTIMIZED_WASM_PATH;
   }
 
   try {
-    execSync('cargo build --target wasm32-unknown-unknown --release', {
+    execSync('cargo build --target wasm32v1-none --release', {
       cwd: CONTRACT_DIR,
       stdio: 'inherit',
     });
@@ -424,13 +424,13 @@ const compileAndOptimizeProxyWasm = (options = {}) => {
   console.log('🔨 Compiling PaymentProxy Soroban contract...');
 
   if (options.dryRun) {
-    console.log('   [Dry Run] cargo build --target wasm32-unknown-unknown --release in payment_proxy');
+    console.log('   [Dry Run] cargo build --target wasm32v1-none --release in payment_proxy');
     console.log('   [Dry Run] stellar contract optimize --wasm ...');
     return DEFAULT_PROXY_OPTIMIZED_WASM_PATH;
   }
 
   try {
-    execSync('cargo build --target wasm32-unknown-unknown --release', {
+    execSync('cargo build --target wasm32v1-none --release', {
       cwd: PROXY_DIR,
       stdio: 'inherit',
     });

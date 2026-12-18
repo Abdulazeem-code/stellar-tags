@@ -60,7 +60,7 @@ Replace placeholders (`<...>`) with your values. Participants must be able to au
 cd split_bill
 soroban contract build
 soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/split_bill.wasm \
+  --wasm target/wasm32v1-none/release/split_bill.wasm \
   --source <ORGANISER_IDENTITY> \
   --network testnet
 
@@ -117,5 +117,5 @@ soroban contract invoke \
 cargo test -p split_bill
 cargo clippy -p split_bill -- -D warnings
 cargo fmt --all -- --check
-cargo build -p split_bill --target wasm32-unknown-unknown --release
+cargo build -p split_bill --target wasm32v1-none --release
 ```

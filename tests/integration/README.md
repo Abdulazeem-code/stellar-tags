@@ -27,9 +27,9 @@ smart contracts out of the box.
 
 - [Docker](https://docs.docker.com/get-docker/) with Compose v2
 - [soroban CLI](https://soroban.stellar.org/docs/reference/cli) (`cargo install soroban-cli`)
-- Rust toolchain with the `wasm32-unknown-unknown` target:
+- Rust toolchain with the `wasm32v1-none` target:
   ```bash
-  rustup target add wasm32-unknown-unknown
+  rustup target add wasm32v1-none
   ```
 
 ## Running
