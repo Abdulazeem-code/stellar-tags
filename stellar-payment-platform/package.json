@@ -68,12 +68,12 @@
     "@apollo/subgraph": "^2.15.1",
     "@as-integrations/express4": "^1.1.2",
     "@faker-js/faker": "^10.5.0",
-    "@opentelemetry/api": "^1.8.0",
-    "@opentelemetry/auto-instrumentations-node": "^0.47.1",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.52.1",
-    "@opentelemetry/exporter-zipkin": "^1.25.0",
-    "@opentelemetry/resources": "^1.30.1",
-    "@opentelemetry/sdk-node": "^0.52.1",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.85.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/exporter-zipkin": "^3.2.0",
+    "@opentelemetry/resources": "^3.2.0",
+    "@opentelemetry/sdk-node": "^0.303.0",
     "@prisma/client": "^6.19.3",
     "@prisma/extension-read-replicas": "^0.4.0",
     "@prisma/instrumentation": "^6.19.3",
@@ -109,9 +109,9 @@
     "snarkjs": "0.7.6",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.0",
-    "uuid": "^9.0.1",
+    "uuid": "^11.1.1",
     "xss": "^1.0.15",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "^12.1.0",
@@ -123,5 +123,15 @@
     "supertest": "^7.0.0",
     "testcontainers": "^12.1.0",
     "tsx": "4.23.1"
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "deepmerge-ts": "^8.0.2",
+    "underscore": "^1.13.8",
+    "qs": "^6.17.2",
+    "uuid": "$uuid",
+    "swagger-jsdoc": {
+      "glob": "^15.0.8"
+    }
   }
 }
