@@ -1,0 +1,23 @@
+name: Go merchant example
+
+on:
+  push:
+    paths:
+      - "examples/go-merchant/**"
+  pull_request:
+    paths:
+      - "examples/go-merchant/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/go-merchant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache-dependency-path: examples/go-merchant/go.sum
+      - run: go test ./...
