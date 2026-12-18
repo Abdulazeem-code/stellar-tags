@@ -202,6 +202,29 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Install Stellar CLI (prebuilt binary)
+        run: |
+          curl -sL -o /tmp/stellar-cli.tar.gz \
+            "https://github.com/stellar/stellar-cli/releases/download/v27.1.0/stellar-cli-27.1.0-x86_64-unknown-linux-gnu.tar.gz"
+          tar -xzf /tmp/stellar-cli.tar.gz -C /tmp
+          chmod +x /tmp/stellar
+          sudo mv /tmp/stellar /usr/local/bin/stellar
+
+      # Soroban rejects contract code larger than 128 KiB (131072 bytes).
+      # Fail here instead of at deploy time if a contract grows past it.
+      - name: Check optimized contract sizes
+        run: |
+          status=0
+          for wasm in target/wasm32v1-none/release/*.wasm yield_escrow/target/wasm32v1-none/release/*.wasm; do
+            case "$wasm" in *.optimized.wasm) continue ;; esac
+            stellar contract optimize --wasm "$wasm" > /dev/null
+            out="${wasm%.wasm}.optimized.wasm"
+            size=$(stat -c%s "$out")
+            echo "$(basename "$out"): $size bytes"
+            if [ "$size" -gt 131072 ]; then echo "::error::$(basename "$wasm") is over the 131072-byte limit"; status=1; fi
+          done
+          exit $status
+
   bindings:
     name: Bindings up to date
     runs-on: ubuntu-latest

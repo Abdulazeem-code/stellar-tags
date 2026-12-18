@@ -47,29 +47,31 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const CONTRACT_DIR = path.join(ROOT_DIR, 'payment_router');
 const PROXY_DIR = path.join(ROOT_DIR, 'payment_proxy');
 
+// payment_router and payment_proxy are workspace members, so cargo writes
+// their WASM to the workspace-level target/ directory.
 const DEFAULT_WASM_PATH = path.join(
-  CONTRACT_DIR,
+  ROOT_DIR,
   'target',
   'wasm32v1-none',
   'release',
   'payment_router.wasm'
 );
 const DEFAULT_OPTIMIZED_WASM_PATH = path.join(
-  CONTRACT_DIR,
+  ROOT_DIR,
   'target',
   'wasm32v1-none',
   'release',
   'payment_router.optimized.wasm'
 );
 const DEFAULT_PROXY_WASM_PATH = path.join(
-  PROXY_DIR,
+  ROOT_DIR,
   'target',
   'wasm32v1-none',
   'release',
   'payment_proxy.wasm'
 );
 const DEFAULT_PROXY_OPTIMIZED_WASM_PATH = path.join(
-  PROXY_DIR,
+  ROOT_DIR,
   'target',
   'wasm32v1-none',
   'release',
@@ -290,7 +292,7 @@ const compileAndOptimizeWasm = (options = {}) => {
       console.log('⚡ Optimizing WASM bytecode...');
       try {
         execSync(
-          `stellar contract optimize --wasm "${DEFAULT_WASM_PATH}" --output-dir "${path.dirname(DEFAULT_OPTIMIZED_WASM_PATH)}"`,
+          `stellar contract optimize --wasm "${DEFAULT_WASM_PATH}" --wasm-out "${DEFAULT_OPTIMIZED_WASM_PATH}"`,
           { stdio: 'pipe' }
         );
         finalWasmPath = DEFAULT_OPTIMIZED_WASM_PATH;
@@ -445,7 +447,7 @@ const compileAndOptimizeProxyWasm = (options = {}) => {
       console.log('⚡ Optimizing proxy WASM bytecode...');
       try {
         execSync(
-          `stellar contract optimize --wasm "${DEFAULT_PROXY_WASM_PATH}" --output-dir "${path.dirname(DEFAULT_PROXY_OPTIMIZED_WASM_PATH)}"`,
+          `stellar contract optimize --wasm "${DEFAULT_PROXY_WASM_PATH}" --wasm-out "${DEFAULT_PROXY_OPTIMIZED_WASM_PATH}"`,
           { stdio: 'pipe' }
         );
         finalWasmPath = DEFAULT_PROXY_OPTIMIZED_WASM_PATH;

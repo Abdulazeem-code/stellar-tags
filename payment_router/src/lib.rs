@@ -675,22 +675,22 @@ impl PaymentRouter {
     // ── Public contract methods ──────────────────────────────────────────────
 
     /// Circuit-breaker guard applied to every non-essential operation.
-    ///
-    /// While the pause switch is engaged all operational state changes —
-    /// payments, timelock queue/execute, fee/treasury/governance/min-limit
-    /// configuration, treasury yield movements and token recovery — are
-    /// rejected with `Error::Paused`.
-    ///
-    /// One-time setup: records the admin and the initial fee configuration
-    /// in instance storage. Must be called before `route_payment`.
-    ///
-    /// # Parameters
-    /// * `env` - The Soroban environment interface.
-    /// * `sender` - The address initiating the payment. Must authorize the transaction.
-    /// * `recipient` - The destination address for the payment (e.g., the Anchor's wallet for fiat withdrawals).
-    /// * `platform_treasury` - The address where the platform fee will be deposited.
-    /// * `token_address` - The contract ID of the token asset being transferred (e.g., NGNC or USDC).
-    /// * `amount` - The total amount of tokens to be routed (inclusive of the fee).
+    //
+    // While the pause switch is engaged all operational state changes —
+    // payments, timelock queue/execute, fee/treasury/governance/min-limit
+    // configuration, treasury yield movements and token recovery — are
+    // rejected with `Error::Paused`.
+    //
+    // One-time setup: records the admin and the initial fee configuration
+    // in instance storage. Must be called before `route_payment`.
+    //
+    // # Parameters
+    // * `env` - The Soroban environment interface.
+    // * `sender` - The address initiating the payment. Must authorize the transaction.
+    // * `recipient` - The destination address for the payment (e.g., the Anchor's wallet for fiat withdrawals).
+    // * `platform_treasury` - The address where the platform fee will be deposited.
+    // * `token_address` - The contract ID of the token asset being transferred (e.g., NGNC or USDC).
+    // * `amount` - The total amount of tokens to be routed (inclusive of the fee).
     pub fn initialize(
         env: Env,
         admin: Address,
@@ -737,29 +737,29 @@ impl PaymentRouter {
     // ── Role-Based Access Control (RBAC) ────────────────────────────────────
 
     /// Grants an operational role to `grantee`.
-    ///
-    /// Only an address holding `SuperAdmin` may call this.  The `admin`
-    /// parameter is the address expected to authorize the transaction, and
-    /// `admin.require_auth()` is always invoked, so a caller that cannot supply
-    /// that signature is rejected even if the role would otherwise resolve.
-    ///
-    /// # Parameters
-    /// - `admin`: Address expected to authorize the call; must hold `SuperAdmin`.
-    /// - `grantee`: Address to receive the role.
-    /// - `role`: The `Role` variant to grant.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, `Err(Error::RoleNotFound)` if `admin` does not hold
-    /// `SuperAdmin`, or `Err(Error::NotInitialized)` if the contract has no
-    /// admin set yet.
-    ///
-    /// # Panics
-    /// Panics if `admin` does not authorize the call.
-    ///
-    /// Granting a role the grantee already holds is a no-op that emits
-    /// `role_assigned` again rather than an error.  Because a role has a single
-    /// designated holder, granting it to a new address revokes it from the
-    /// previous one.
+    //
+    // Only an address holding `SuperAdmin` may call this.  The `admin`
+    // parameter is the address expected to authorize the transaction, and
+    // `admin.require_auth()` is always invoked, so a caller that cannot supply
+    // that signature is rejected even if the role would otherwise resolve.
+    //
+    // # Parameters
+    // - `admin`: Address expected to authorize the call; must hold `SuperAdmin`.
+    // - `grantee`: Address to receive the role.
+    // - `role`: The `Role` variant to grant.
+    //
+    // # Returns
+    // `Ok(())` on success, `Err(Error::RoleNotFound)` if `admin` does not hold
+    // `SuperAdmin`, or `Err(Error::NotInitialized)` if the contract has no
+    // admin set yet.
+    //
+    // # Panics
+    // Panics if `admin` does not authorize the call.
+    //
+    // Granting a role the grantee already holds is a no-op that emits
+    // `role_assigned` again rather than an error.  Because a role has a single
+    // designated holder, granting it to a new address revokes it from the
+    // previous one.
     pub fn grant_role(env: Env, admin: Address, grantee: Address, role: Role) -> Result<(), Error> {
         Self::require_role_of(&env, &admin, Role::SuperAdmin)?;
         Self::apply_role_grant(&env, &grantee, role);
@@ -767,26 +767,26 @@ impl PaymentRouter {
     }
 
     /// Revokes an operational role from `grantee`.
-    ///
-    /// Only an address holding `SuperAdmin` may call this.  As with
-    /// [`Self::grant_role`], `admin.require_auth()` is always invoked.
-    ///
-    /// # Parameters
-    /// - `admin`: Address expected to authorize the call; must hold `SuperAdmin`.
-    /// - `grantee`: Address from which the role will be revoked.
-    /// - `role`: The `Role` variant to revoke.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, `Err(Error::RoleNotFound)` if `admin` does not hold
-    /// `SuperAdmin`, `Err(Error::InvalidRole)` if the call would revoke the
-    /// acting `SuperAdmin`'s own root role, or `Err(Error::NotInitialized)`.
-    ///
-    /// # Panics
-    /// Panics if `admin` does not authorize the call.
-    ///
-    /// Revoking a role the grantee never held is a no-op that emits
-    /// `role_revoked` rather than an error, so revocations are idempotent and
-    /// safe to retry.
+    //
+    // Only an address holding `SuperAdmin` may call this.  As with
+    // [`Self::grant_role`], `admin.require_auth()` is always invoked.
+    //
+    // # Parameters
+    // - `admin`: Address expected to authorize the call; must hold `SuperAdmin`.
+    // - `grantee`: Address from which the role will be revoked.
+    // - `role`: The `Role` variant to revoke.
+    //
+    // # Returns
+    // `Ok(())` on success, `Err(Error::RoleNotFound)` if `admin` does not hold
+    // `SuperAdmin`, `Err(Error::InvalidRole)` if the call would revoke the
+    // acting `SuperAdmin`'s own root role, or `Err(Error::NotInitialized)`.
+    //
+    // # Panics
+    // Panics if `admin` does not authorize the call.
+    //
+    // Revoking a role the grantee never held is a no-op that emits
+    // `role_revoked` rather than an error, so revocations are idempotent and
+    // safe to retry.
     pub fn revoke_role(
         env: Env,
         admin: Address,
@@ -802,20 +802,20 @@ impl PaymentRouter {
     }
 
     /// Grants an operational role to an account. SuperAdmin-protected.
-    ///
-    /// Retained for compatibility with the published bindings; this is
-    /// [`Self::grant_role`] with the `admin` argument resolved by the contract
-    /// instead of supplied by the caller.
-    ///
-    /// # Parameters
-    /// - `account`: Target address to receive the role.
-    /// - `role`: The `Role` variant to grant.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if uninitialized.
-    ///
-    /// # Panics
-    /// Panics if the current `SuperAdmin` does not authorize the call.
+    //
+    // Retained for compatibility with the published bindings; this is
+    // [`Self::grant_role`] with the `admin` argument resolved by the contract
+    // instead of supplied by the caller.
+    //
+    // # Parameters
+    // - `account`: Target address to receive the role.
+    // - `role`: The `Role` variant to grant.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if uninitialized.
+    //
+    // # Panics
+    // Panics if the current `SuperAdmin` does not authorize the call.
     pub fn assign_role(env: Env, account: Address, role: Role) -> Result<(), Error> {
         // The resolved address is discarded: the point is the `require_auth()`
         // that `require_role` performs on it.
@@ -825,28 +825,28 @@ impl PaymentRouter {
     }
 
     /// Queries whether a given account holds an active role assignment.
-    ///
-    /// Read-only and authorization-free.  Reports effective authority: the
-    /// account is granted the role directly, is the role's designated holder,
-    /// or is the root admin standing in for a role that has not been delegated.
-    ///
-    /// # Parameters
-    /// - `account`: Address to query.
-    /// - `role`: Role variant to check.
-    ///
-    /// # Returns
-    /// `true` if the account can exercise `role`, `false` otherwise.
+    //
+    // Read-only and authorization-free.  Reports effective authority: the
+    // account is granted the role directly, is the role's designated holder,
+    // or is the root admin standing in for a role that has not been delegated.
+    //
+    // # Parameters
+    // - `account`: Address to query.
+    // - `role`: Role variant to check.
+    //
+    // # Returns
+    // `true` if the account can exercise `role`, `false` otherwise.
     pub fn has_role(env: Env, account: Address, role: Role) -> bool {
         Self::has_role_internal(&env, &account, role)
     }
 
     /// Returns the primary designated member address for a role, if one is configured.
-    ///
-    /// # Parameters
-    /// - `role`: The role variant to query.
-    ///
-    /// # Returns
-    /// `Some(Address)` if set, or `None` if unassigned.
+    //
+    // # Parameters
+    // - `role`: The role variant to query.
+    //
+    // # Returns
+    // `Some(Address)` if set, or `None` if unassigned.
     pub fn get_role_member(env: Env, role: Role) -> Option<Address> {
         env.storage()
             .instance()
@@ -854,8 +854,8 @@ impl PaymentRouter {
     }
 
     /// Returns the administrative role governing the specified role.
-    ///
-    /// In this RBAC architecture, `SuperAdmin` governs all operational roles.
+    //
+    // In this RBAC architecture, `SuperAdmin` governs all operational roles.
     pub fn get_role_admin(_env: Env, _role: Role) -> Role {
         Role::SuperAdmin
     }
@@ -863,13 +863,13 @@ impl PaymentRouter {
     // ── Timelock: queue / execute / cancel ───────────────────────────────────
 
     /// Queues an admin action to be executed after a 24-hour delay.
-    ///
-    /// The admin provides the desired `ActionType` variant and receives a
-    /// numeric nonce identifying this entry. Pass this nonce to `execute_action`
-    /// after 24 hours, or to `cancel_action` to abort the intent.
-    ///
-    /// Sensitive parameter changes must go through the timelock.
-    /// The contract must not be frozen, and the admin must authorize.
+    //
+    // The admin provides the desired `ActionType` variant and receives a
+    // numeric nonce identifying this entry. Pass this nonce to `execute_action`
+    // after 24 hours, or to `cancel_action` to abort the intent.
+    //
+    // Sensitive parameter changes must go through the timelock.
+    // The contract must not be frozen, and the admin must authorize.
     pub fn queue_action(env: Env, action: ActionType) -> Result<u64, Error> {
         if Self::is_frozen_internal(&env) {
             return Err(Error::ContractFrozen);
@@ -922,16 +922,16 @@ impl PaymentRouter {
     }
 
     /// Executes a previously queued action identified by `nonce`.
-    ///
-    /// Requirements:
-    /// - The contract must not be frozen.
-    /// - The admin must authorize.
-    /// - The entry identified by `nonce` must exist.
-    /// - At least 24 hours (`SECONDS_IN_24H`) must have passed since queuing.
-    /// - For [`ActionType::Upgrade`], the multi-signature threshold must
-    ///   already be met for that WASM hash.
-    ///
-    /// On success the entry is removed and the underlying setter is invoked.
+    //
+    // Requirements:
+    // - The contract must not be frozen.
+    // - The admin must authorize.
+    // - The entry identified by `nonce` must exist.
+    // - At least 24 hours (`SECONDS_IN_24H`) must have passed since queuing.
+    // - For [`ActionType::Upgrade`], the multi-signature threshold must
+    //   already be met for that WASM hash.
+    //
+    // On success the entry is removed and the underlying setter is invoked.
     pub fn execute_action(env: Env, nonce: u64) -> Result<(), Error> {
         if Self::is_frozen_internal(&env) {
             return Err(Error::ContractFrozen);
@@ -1041,21 +1041,21 @@ impl PaymentRouter {
 
     /// Executes a batch of previously queued timelock actions identified by
     /// `nonces`, in order.
-    ///
-    /// Each nonce is applied exactly as [`Self::execute_action`] would apply
-    /// it; the first failure aborts the whole batch, reverting every action
-    /// already applied in the same transaction.
+    //
+    // Each nonce is applied exactly as [`Self::execute_action`] would apply
+    // it; the first failure aborts the whole batch, reverting every action
+    // already applied in the same transaction.
     pub fn execute_batch_actions(env: Env, nonces: Vec<u64>) -> Result<(), Error> {
         timelock::execute_batch_actions(&env, nonces)
     }
 
     /// Cancels a pending timelock entry before it can be executed.
-    ///
-    /// This is the primary defence when a compromised admin has queued a
-    /// malicious action: any other admin (after a key rotation) or a
-    /// multi-sig governance can cancel it within the 24-hour window.
-    ///
-    /// Admin authorization is required. The contract may be frozen.
+    //
+    // This is the primary defence when a compromised admin has queued a
+    // malicious action: any other admin (after a key rotation) or a
+    // multi-sig governance can cancel it within the 24-hour window.
+    //
+    // Admin authorization is required. The contract may be frozen.
     pub fn cancel_action(env: Env, nonce: u64) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -1079,12 +1079,12 @@ impl PaymentRouter {
     /// Instantly freezes the contract, blocking all payments and timelock
     /// executions.  This is the emergency last resort when an admin key is
     /// known to be compromised.
-    ///
-    /// Unlike other sensitive admin operations, freeze takes effect immediately
-    /// — it does NOT go through the timelock — so it is always available as a
-    /// rapid-response tool.
-    ///
-    /// Admin authorization is required.
+    //
+    // Unlike other sensitive admin operations, freeze takes effect immediately
+    // — it does NOT go through the timelock — so it is always available as a
+    // rapid-response tool.
+    //
+    // Admin authorization is required.
     pub fn emergency_freeze(env: Env) -> Result<(), Error> {
         let super_admin = Self::require_role(&env, Role::SuperAdmin)?;
 
@@ -1104,11 +1104,11 @@ impl PaymentRouter {
     }
 
     /// Removes the frozen state, restoring normal contract operation.
-    ///
-    /// Like `emergency_freeze`, this takes effect immediately and does not
-    /// go through the timelock.
-    ///
-    /// SuperAdmin authorization is required.
+    //
+    // Like `emergency_freeze`, this takes effect immediately and does not
+    // go through the timelock.
+    //
+    // SuperAdmin authorization is required.
     pub fn unfreeze(env: Env) -> Result<(), Error> {
         let super_admin = Self::require_role(&env, Role::SuperAdmin)?;
 
@@ -1131,24 +1131,24 @@ impl PaymentRouter {
 
     /// Sets the maximum number of payment invocations a single sender may
     /// make per ledger sequence. Admin-only.
-    ///
-    /// Rate limiting is active immediately after `initialize` with a default
-    /// cap of 10 invocations per address per ledger. This setter changes the
-    /// cap; a value of `0` disables rate limiting entirely (whitelisting
-    /// individual addresses via `set_rate_limit_whitelist` is usually
-    /// preferable to disabling the limiter for everyone).
-    ///
-    /// # Parameters
-    /// - `max_calls_per_ledger`: Invocation cap per address per ledger.
-    ///   Must not exceed `MAX_RATE_LIMIT` (1,000,000).
-    ///
-    /// # Returns
-    /// `Ok(())` on success, `Err(Error::NotInitialized)` if the contract has
-    /// no admin set yet, or `Err(Error::LimitExceeded)` if the cap exceeds
-    /// `MAX_RATE_LIMIT`.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
+    //
+    // Rate limiting is active immediately after `initialize` with a default
+    // cap of 10 invocations per address per ledger. This setter changes the
+    // cap; a value of `0` disables rate limiting entirely (whitelisting
+    // individual addresses via `set_rate_limit_whitelist` is usually
+    // preferable to disabling the limiter for everyone).
+    //
+    // # Parameters
+    // - `max_calls_per_ledger`: Invocation cap per address per ledger.
+    //   Must not exceed `MAX_RATE_LIMIT` (1,000,000).
+    //
+    // # Returns
+    // `Ok(())` on success, `Err(Error::NotInitialized)` if the contract has
+    // no admin set yet, or `Err(Error::LimitExceeded)` if the cap exceeds
+    // `MAX_RATE_LIMIT`.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
     pub fn set_rate_limit(env: Env, max_calls_per_ledger: u32) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -1176,16 +1176,16 @@ impl PaymentRouter {
 
     /// Whitelists an address, exempting it from the per-ledger invocation cap
     /// so legitimate high-volume senders are never throttled. Admin-only.
-    ///
-    /// # Parameters
-    /// - `address`: Sender to exempt from rate limiting.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
+    //
+    // # Parameters
+    // - `address`: Sender to exempt from rate limiting.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
     pub fn set_rate_limit_whitelist(env: Env, address: Address) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -1209,16 +1209,16 @@ impl PaymentRouter {
 
     /// Removes an address from the rate-limit whitelist, restoring the
     /// standard per-ledger cap for it. Admin-only.
-    ///
-    /// # Parameters
-    /// - `address`: Sender to remove from the whitelist.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
+    //
+    // # Parameters
+    // - `address`: Sender to remove from the whitelist.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
     pub fn remove_rate_limit_whitelist(env: Env, address: Address) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -1238,44 +1238,44 @@ impl PaymentRouter {
 
     /// Returns the active per-ledger invocation cap. A value of `0` means
     /// rate limiting is disabled.
-    ///
-    /// # Returns
-    /// The configured cap, or the default cap (10) when no explicit
-    /// configuration has been stored.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Returns
+    // The configured cap, or the default cap (10) when no explicit
+    // configuration has been stored.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_rate_limit(env: Env) -> u32 {
         Self::rate_limit_raw(&env)
     }
 
     /// Returns whether an address is exempt from the rate limiter.
-    ///
-    /// # Parameters
-    /// - `address`: Address to check.
-    ///
-    /// # Returns
-    /// `true` if the address is on the rate-limit whitelist.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Parameters
+    // - `address`: Address to check.
+    //
+    // # Returns
+    // `true` if the address is on the rate-limit whitelist.
+    //
+    // # Panics
+    // Does not panic.
     pub fn is_rate_limit_whitelisted(env: Env, address: Address) -> bool {
         Self::is_whitelisted(&env, &address)
     }
 
     /// Returns how many more payment invocations `sender` can make in the
     /// current ledger under the active cap.
-    ///
-    /// # Parameters
-    /// - `sender`: Address whose remaining allowance to compute.
-    ///
-    /// # Returns
-    /// Remaining invocations in the current ledger window, saturating at 0
-    /// once the cap is reached. Whitelisted senders (and a disabled limiter)
-    /// report `u32::MAX`.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Parameters
+    // - `sender`: Address whose remaining allowance to compute.
+    //
+    // # Returns
+    // Remaining invocations in the current ledger window, saturating at 0
+    // once the cap is reached. Whitelisted senders (and a disabled limiter)
+    // report `u32::MAX`.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_rate_limit_remaining(env: Env, sender: Address) -> u32 {
         let limit = Self::rate_limit_raw(&env);
         if limit == 0 || Self::is_whitelisted(&env, &sender) {
@@ -1308,22 +1308,22 @@ impl PaymentRouter {
     // exclusively through queue_action / execute_action.
 
     /// Updates the treasury address that receives the platform fee.
-    ///
-    /// Updates the treasury address that receives the platform fee. Protected by TreasuryManager.
-    ///
-    /// # Parameters
-    /// - `new_treasury`: Address to receive platform fees going forward.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current TreasuryManager does not authorize the call.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetPlatformTreasury(…))`
-    /// and execute after 24 hours.  This direct path is retained for tooling
-    /// compatibility only.
+    //
+    // Updates the treasury address that receives the platform fee. Protected by TreasuryManager.
+    //
+    // # Parameters
+    // - `new_treasury`: Address to receive platform fees going forward.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current TreasuryManager does not authorize the call.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetPlatformTreasury(…))`
+    // and execute after 24 hours.  This direct path is retained for tooling
+    // compatibility only.
     pub fn set_platform_treasury(env: Env, new_treasury: Address) -> Result<(), Error> {
         // Circuit breaker: platform parameter changes are non-essential.
         Self::require_circuit_closed(&env)?;
@@ -1341,19 +1341,19 @@ impl PaymentRouter {
 
     /// Updates the fee basis points and fee cap.
     /// Requires governance authority if a governance address is set; otherwise admin-only.
-    ///
-    /// # Parameters
-    /// - `fee_bps`: New platform fee rate, in basis points.
-    /// - `fee_cap`: New maximum fee taken from a single payment.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the caller does not authorize the call.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetFeeConfig(…))`.
+    //
+    // # Parameters
+    // - `fee_bps`: New platform fee rate, in basis points.
+    // - `fee_cap`: New maximum fee taken from a single payment.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the caller does not authorize the call.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetFeeConfig(…))`.
     pub fn set_fee_config_legacy(env: Env, fee_bps: i128, fee_cap: i128) -> Result<(), Error> {
         // Circuit breaker: fee parameter changes are non-essential.
         Self::require_circuit_closed(&env)?;
@@ -1369,36 +1369,36 @@ impl PaymentRouter {
     }
 
     /// Alias for `set_fee_config_legacy`. Admin-only.
-    ///
-    /// # Parameters
-    /// - `fee_bps`: New platform fee rate, in basis points.
-    /// - `fee_cap`: New maximum fee taken from a single payment.
-    ///
-    /// # Returns
-    /// See `set_fee_config_legacy`.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetFeeConfig(…))`.
+    //
+    // # Parameters
+    // - `fee_bps`: New platform fee rate, in basis points.
+    // - `fee_cap`: New maximum fee taken from a single payment.
+    //
+    // # Returns
+    // See `set_fee_config_legacy`.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetFeeConfig(…))`.
     pub fn set_fee_config(env: Env, fee_bps: i128, fee_cap: i128) -> Result<(), Error> {
         Self::set_fee_config_legacy(env, fee_bps, fee_cap)
     }
 
     /// Updates the fee basis points.
     /// Requires governance authority if a governance address is set; otherwise admin-only.
-    ///
-    /// # Parameters
-    /// - `new_fee_bps`: New platform fee rate, in basis points.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the caller does not authorize the call.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetFeeBps(…))`.
+    //
+    // # Parameters
+    // - `new_fee_bps`: New platform fee rate, in basis points.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the caller does not authorize the call.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetFeeBps(…))`.
     pub fn set_fee_bps(env: Env, new_fee_bps: i128) -> Result<(), Error> {
         // Circuit breaker: fee parameter changes are non-essential.
         Self::require_circuit_closed(&env)?;
@@ -1414,8 +1414,8 @@ impl PaymentRouter {
 
     /// Sets the governance contract address. After this call, only the governance
     /// contract can update fees. Admin-only — can only be set once per governance cycle.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetGovernance(…))`.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetGovernance(…))`.
     pub fn set_governance(env: Env, gov: Address) -> Result<(), Error> {
         // Circuit breaker: governance parameter changes are non-essential.
         Self::require_circuit_closed(&env)?;
@@ -1505,19 +1505,19 @@ impl PaymentRouter {
     }
 
     /// Sets the minimum allowed routing amount. FeeManager-protected.
-    ///
-    /// # Parameters
-    /// - `min_limit`: Smallest `amount` that `route_payment` /
-    ///   `route_payments` will accept going forward.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current FeeManager does not authorize the call.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetMinLimit(…))`.
+    //
+    // # Parameters
+    // - `min_limit`: Smallest `amount` that `route_payment` /
+    //   `route_payments` will accept going forward.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current FeeManager does not authorize the call.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetMinLimit(…))`.
     pub fn set_min_limit(env: Env, min_limit: i128) -> Result<(), Error> {
         // Circuit breaker: routing limit changes are non-essential.
         Self::require_circuit_closed(&env)?;
@@ -1532,31 +1532,31 @@ impl PaymentRouter {
     }
 
     /// Returns the current protocol fee percentage in basis points.
-    ///
-    /// # Returns
-    /// The configured `fee_bps`, or `0` if the contract has not been
-    /// initialized.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Returns
+    // The configured `fee_bps`, or `0` if the contract has not been
+    // initialized.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_fee(env: Env) -> i128 {
         env.storage().instance().get(&DataKey::FeeBps).unwrap_or(0)
     }
 
     /// Pauses or unpauses the payment router. Pauser-protected.
-    ///
-    /// # Parameters
-    /// - `paused`: `true` to reject `route_payment` / `route_payments`
-    ///   calls, `false` to allow them again.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current Pauser does not authorize the call.
-    ///
-    /// This is NOT timelocked — operational pausing must remain instant.
+    //
+    // # Parameters
+    // - `paused`: `true` to reject `route_payment` / `route_payments`
+    //   calls, `false` to allow them again.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current Pauser does not authorize the call.
+    //
+    // This is NOT timelocked — operational pausing must remain instant.
     pub fn set_pause(env: Env, paused: bool) -> Result<(), Error> {
         Self::require_role(&env, Role::Pauser)?;
 
@@ -1575,30 +1575,30 @@ impl PaymentRouter {
     }
 
     /// Alias for `set_pause`. Pauser-protected.
-    ///
-    /// # Parameters
-    /// - `paused`: `true` to reject routing calls, `false` to allow them.
-    ///
-    /// # Returns
-    /// See `set_pause`.
-    ///
-    /// # Panics
-    /// Panics if the current Pauser does not authorize the call.
+    //
+    // # Parameters
+    // - `paused`: `true` to reject routing calls, `false` to allow them.
+    //
+    // # Returns
+    // See `set_pause`.
+    //
+    // # Panics
+    // Panics if the current Pauser does not authorize the call.
     pub fn set_paused(env: Env, paused: bool) -> Result<(), Error> {
         Self::set_pause(env, paused)
     }
 
     /// Sets the tiered circuit-breaker pause level (issue #890).
-    ///
-    /// - `PauseLevel::None` (0) — all routing enabled.
-    /// - `PauseLevel::SwapsOnly` (1) — DEX swap calls blocked; direct payments continue.
-    /// - `PauseLevel::FullHalt` (2) — all routing blocked (equivalent to `set_pause(true)`).
-    ///
-    /// Pauser role is required. This call is NOT timelocked so the Pauser can
-    /// react immediately to an exploit.
-    ///
-    /// # Panics
-    /// Panics if the current Pauser does not authorize the call.
+    //
+    // - `PauseLevel::None` (0) — all routing enabled.
+    // - `PauseLevel::SwapsOnly` (1) — DEX swap calls blocked; direct payments continue.
+    // - `PauseLevel::FullHalt` (2) — all routing blocked (equivalent to `set_pause(true)`).
+    //
+    // Pauser role is required. This call is NOT timelocked so the Pauser can
+    // react immediately to an exploit.
+    //
+    // # Panics
+    // Panics if the current Pauser does not authorize the call.
     pub fn set_pause_level(env: Env, level: PauseLevel) -> Result<(), Error> {
         Self::require_role(&env, Role::Pauser)?;
 
@@ -1611,47 +1611,47 @@ impl PaymentRouter {
     }
 
     /// Returns the current tiered circuit-breaker pause level (issue #890).
-    ///
-    /// - `0` = None (fully operational)
-    /// - `1` = SwapsOnly (swaps halted, direct payments active)
-    /// - `2` = FullHalt (all routing halted)
-    ///
-    /// # Returns
-    /// The active [`PauseLevel`].
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // - `0` = None (fully operational)
+    // - `1` = SwapsOnly (swaps halted, direct payments active)
+    // - `2` = FullHalt (all routing halted)
+    //
+    // # Returns
+    // The active [`PauseLevel`].
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_pause_level(env: Env) -> PauseLevel {
         Self::get_pause_level_internal(&env)
     }
 
     /// Returns whether the contract is currently paused.
-    ///
-    /// Returns `true` only when the pause level is `FullHalt`.  Under
-    /// `SwapsOnly`, direct payments still work so this returns `false` to
-    /// preserve backward compatibility for callers that only need to know
-    /// whether core transfers are allowed.
-    ///
-    /// # Returns
-    /// `true` if fully halted, `false` otherwise.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // Returns `true` only when the pause level is `FullHalt`.  Under
+    // `SwapsOnly`, direct payments still work so this returns `false` to
+    // preserve backward compatibility for callers that only need to know
+    // whether core transfers are allowed.
+    //
+    // # Returns
+    // `true` if fully halted, `false` otherwise.
+    //
+    // # Panics
+    // Does not panic.
     pub fn is_paused(env: Env) -> bool {
         Self::is_paused_internal(&env)
     }
 
     /// Returns the cumulative amount a given sender has routed through the contract.
-    ///
-    /// # Parameters
-    /// - `user`: Sender address to look up.
-    ///
-    /// # Returns
-    /// The lifetime routed volume for `user`, or `0` if they have never
-    /// routed a payment.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Parameters
+    // - `user`: Sender address to look up.
+    //
+    // # Returns
+    // The lifetime routed volume for `user`, or `0` if they have never
+    // routed a payment.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_user_volume(env: Env, user: Address) -> i128 {
         Self::get_user_record(env, user).volume
     }
@@ -1659,20 +1659,20 @@ impl PaymentRouter {
     /// Returns a sender's combined routing record: the amount accumulated in
     /// the current 24-hour window and their cumulative lifetime volume
     /// (issue #663).
-    ///
-    /// Reads the single packed `UserRecord` entry. For a sender that only has
-    /// the legacy pre-#663 split entries, both counters are combined from
-    /// those without writing anything.
-    ///
-    /// # Parameters
-    /// - `user`: Sender address to look up.
-    ///
-    /// # Returns
-    /// A [`UserRecord`] with zeroed counters if `user` has never routed a
-    /// payment; `last_reset_time` is then the current ledger timestamp.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // Reads the single packed `UserRecord` entry. For a sender that only has
+    // the legacy pre-#663 split entries, both counters are combined from
+    // those without writing anything.
+    //
+    // # Parameters
+    // - `user`: Sender address to look up.
+    //
+    // # Returns
+    // A [`UserRecord`] with zeroed counters if `user` has never routed a
+    // payment; `last_reset_time` is then the current ledger timestamp.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_user_record(env: Env, user: Address) -> UserRecord {
         let current_time = env.ledger().timestamp();
         let (last_reset_time, accumulated_amount, volume, flags, _) =
@@ -1689,21 +1689,21 @@ impl PaymentRouter {
     /// Permissionless migration of a sender's legacy pre-#663 split entries
     /// (`UserSpending` + `UserVolume`) into the single packed `UserRecord`
     /// (issue #663).
-    ///
-    /// Callable by anyone: it only recombines values that are already on the
-    /// ledger and never invents or destroys value. When the sender's packed
-    /// record was already created by a recent payment, this just removes the
-    /// stale legacy keys and keeps the newer packed values.
-    ///
-    /// # Parameters
-    /// - `user`: The sender whose legacy entries should be migrated.
-    ///
-    /// # Returns
-    /// `true` if legacy state was found and migrated, `false` if `user` has
-    /// no legacy entries to migrate.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // Callable by anyone: it only recombines values that are already on the
+    // ledger and never invents or destroys value. When the sender's packed
+    // record was already created by a recent payment, this just removes the
+    // stale legacy keys and keeps the newer packed values.
+    //
+    // # Parameters
+    // - `user`: The sender whose legacy entries should be migrated.
+    //
+    // # Returns
+    // `true` if legacy state was found and migrated, `false` if `user` has
+    // no legacy entries to migrate.
+    //
+    // # Panics
+    // Does not panic.
     pub fn migrate_user_record(env: Env, user: Address) -> bool {
         let record_key = DataKey::UserRecord(user.clone());
         let has_packed = env.storage().persistent().has(&record_key);
@@ -1763,17 +1763,17 @@ impl PaymentRouter {
     }
 
     /// Adds an address to the blacklist. ComplianceOfficer-protected.
-    ///
-    /// # Parameters
-    /// - `address`: Address to blacklist; subsequent payments to it as a
-    ///   recipient will be rejected.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current ComplianceOfficer does not authorize the call.
+    //
+    // # Parameters
+    // - `address`: Address to blacklist; subsequent payments to it as a
+    //   recipient will be rejected.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current ComplianceOfficer does not authorize the call.
     pub fn blacklist_address(env: Env, address: Address) -> Result<(), Error> {
         Self::require_role(&env, Role::ComplianceOfficer)?;
 
@@ -1790,16 +1790,16 @@ impl PaymentRouter {
     }
 
     /// Removes an address from the blacklist. ComplianceOfficer-protected.
-    ///
-    /// # Parameters
-    /// - `address`: Address to remove from the blacklist.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current ComplianceOfficer does not authorize the call.
+    //
+    // # Parameters
+    // - `address`: Address to remove from the blacklist.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current ComplianceOfficer does not authorize the call.
     pub fn unblacklist_address(env: Env, address: Address) -> Result<(), Error> {
         Self::require_role(&env, Role::ComplianceOfficer)?;
 
@@ -1811,15 +1811,15 @@ impl PaymentRouter {
     }
 
     /// Returns whether an address is blacklisted.
-    ///
-    /// # Parameters
-    /// - `address`: Address to check.
-    ///
-    /// # Returns
-    /// `true` if `address` is blacklisted, `false` otherwise.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Parameters
+    // - `address`: Address to check.
+    //
+    // # Returns
+    // `true` if `address` is blacklisted, `false` otherwise.
+    //
+    // # Panics
+    // Does not panic.
     pub fn is_blacklisted(env: Env, address: Address) -> bool {
         env.storage()
             .persistent()
@@ -1829,16 +1829,16 @@ impl PaymentRouter {
 
     /// Returns the effective fee_bps for a sender after applying any
     /// volume-based tiered discount.
-    ///
-    /// # Parameters
-    /// - `sender`: Address whose discounted fee rate to compute.
-    ///
-    /// # Returns
-    /// The configured `fee_bps`, halved if `sender`'s lifetime volume
-    /// exceeds the tiered-discount threshold, or `0` if not initialized.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Parameters
+    // - `sender`: Address whose discounted fee rate to compute.
+    //
+    // # Returns
+    // The configured `fee_bps`, halved if `sender`'s lifetime volume
+    // exceeds the tiered-discount threshold, or `0` if not initialized.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_effective_fee_bps(env: Env, sender: Address) -> i128 {
         let fee_bps: i128 = env.storage().instance().get(&DataKey::FeeBps).unwrap_or(0);
         let user_volume = Self::get_user_volume(env.clone(), sender);
@@ -1850,15 +1850,15 @@ impl PaymentRouter {
     }
 
     /// Set a new admin. SuperAdmin-protected.
-    ///
-    /// # Parameters
-    /// - `new_admin`: Address to install as the new admin.
-    ///
-    /// # Returns
-    /// Always `Ok(())`.
-    ///
-    /// # Panics
-    /// Panics if an admin is already set and current SuperAdmin does not authorize the call.
+    //
+    // # Parameters
+    // - `new_admin`: Address to install as the new admin.
+    //
+    // # Returns
+    // Always `Ok(())`.
+    //
+    // # Panics
+    // Panics if an admin is already set and current SuperAdmin does not authorize the call.
     pub fn set_admin(env: Env, new_admin: Address) -> Result<(), Error> {
         if env.storage().instance().has(&DataKey::Admin) {
             Self::require_role(&env, Role::SuperAdmin)?;
@@ -1873,18 +1873,18 @@ impl PaymentRouter {
     }
 
     /// Transfers admin rights to a new address. Requires current SuperAdmin authorization.
-    ///
-    /// # Parameters
-    /// - `new_admin`: Address to become the new admin.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current SuperAdmin does not authorize the call.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::TransferAdmin(…))`.
+    //
+    // # Parameters
+    // - `new_admin`: Address to become the new admin.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current SuperAdmin does not authorize the call.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::TransferAdmin(…))`.
     pub fn transfer_admin(env: Env, new_admin: Address) -> Result<(), Error> {
         let current_admin = Self::require_role(&env, Role::SuperAdmin)?;
         Self::remove_role_internal(&env, Role::SuperAdmin, &current_admin);
@@ -1898,20 +1898,20 @@ impl PaymentRouter {
     }
 
     /// Arms the dead man's switch directly (bypassing the timelock).
-    ///
-    /// # Parameters
-    /// - `backup`: Address allowed to claim admin rights after the timeout.
-    /// - `timeout_seconds`: Inactivity window in seconds. Must be at least
-    ///   `MIN_DMS_TIMEOUT` (7 days).
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet, or `Err(Error::InvalidDmsConfig)` if
-    /// `timeout_seconds` is below the minimum or `backup` equals the
-    /// current admin.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
+    //
+    // # Parameters
+    // - `backup`: Address allowed to claim admin rights after the timeout.
+    // - `timeout_seconds`: Inactivity window in seconds. Must be at least
+    //   `MIN_DMS_TIMEOUT` (7 days).
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet, or `Err(Error::InvalidDmsConfig)` if
+    // `timeout_seconds` is below the minimum or `backup` equals the
+    // current admin.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
     pub fn set_backup_admin_internal(
         env: Env,
         backup: Address,
@@ -1964,8 +1964,8 @@ impl PaymentRouter {
     /// Disables the dead man's switch, removing the backup admin and its
     /// claim window. The inactivity timeout is left in storage untouched so
     /// a later re-arming (via timelock) can reuse it.
-    ///
-    /// Admin authorization is required.
+    //
+    // Admin authorization is required.
     pub fn remove_backup_admin(env: Env) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -2023,10 +2023,10 @@ impl PaymentRouter {
     }
 
     /// Deposits idle treasury funds into the configured lending protocol.
-    ///
-    /// Both the TreasuryManager and treasury authorize this operation. The second
-    /// authorization is required because the funds are held by the treasury,
-    /// rather than by this router contract.
+    //
+    // Both the TreasuryManager and treasury authorize this operation. The second
+    // authorization is required because the funds are held by the treasury,
+    // rather than by this router contract.
     pub fn deposit_to_yield(env: Env, token: Address, amount: i128) -> Result<(), Error> {
         // Circuit breaker: moving treasury funds into yield is non-essential.
         Self::require_circuit_closed(&env)?;
@@ -2140,21 +2140,21 @@ impl PaymentRouter {
     // ── Price-feed oracle ────────────────────────────────────────────────────
 
     /// Configures the price-feed oracle contract address. ComplianceOfficer-protected.
-    ///
-    /// The oracle contract must implement the [`PriceFeedOracle`] interface:
-    /// it must expose a `get_price(base_asset, quote_asset) -> PriceData`
-    /// method that returns the latest price together with a Unix timestamp so
-    /// staleness can be validated against the configured threshold.
-    ///
-    /// # Parameters
-    /// - `oracle`: Address of the oracle contract to use for price lookups.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has not been initialized.
-    ///
-    /// # Panics
-    /// Panics if the current ComplianceOfficer does not authorize the call.
+    //
+    // The oracle contract must implement the [`PriceFeedOracle`] interface:
+    // it must expose a `get_price(base_asset, quote_asset) -> PriceData`
+    // method that returns the latest price together with a Unix timestamp so
+    // staleness can be validated against the configured threshold.
+    //
+    // # Parameters
+    // - `oracle`: Address of the oracle contract to use for price lookups.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has not been initialized.
+    //
+    // # Panics
+    // Panics if the current ComplianceOfficer does not authorize the call.
     pub fn set_price_oracle(env: Env, oracle: Address) -> Result<(), Error> {
         Self::require_role(&env, Role::ComplianceOfficer)?;
 
@@ -2172,20 +2172,20 @@ impl PaymentRouter {
 
     /// Sets the maximum age (in seconds) a price reading may have before it is
     /// considered stale. ComplianceOfficer-protected.
-    ///
-    /// When a price timestamp is older than `(current_ledger_time - threshold)`
-    /// the reading is rejected with [`Error::OraclePriceStale`] and the
-    /// fallback price (if configured) is used instead.
-    ///
-    /// # Parameters
-    /// - `threshold_secs`: Maximum allowed age in seconds. A value of `0`
-    ///   disables the staleness check entirely (every price is accepted).
-    ///
-    /// # Returns
-    /// `Ok(())` on success.
-    ///
-    /// # Panics
-    /// Panics if the current ComplianceOfficer does not authorize the call.
+    //
+    // When a price timestamp is older than `(current_ledger_time - threshold)`
+    // the reading is rejected with [`Error::OraclePriceStale`] and the
+    // fallback price (if configured) is used instead.
+    //
+    // # Parameters
+    // - `threshold_secs`: Maximum allowed age in seconds. A value of `0`
+    //   disables the staleness check entirely (every price is accepted).
+    //
+    // # Returns
+    // `Ok(())` on success.
+    //
+    // # Panics
+    // Panics if the current ComplianceOfficer does not authorize the call.
     pub fn set_staleness_threshold(env: Env, threshold_secs: u64) -> Result<(), Error> {
         Self::require_role(&env, Role::ComplianceOfficer)?;
 
@@ -2204,25 +2204,25 @@ impl PaymentRouter {
 
     /// Stores an admin-supplied fallback price for a (base, quote) asset pair.
     /// ComplianceOfficer-protected.
-    ///
-    /// The fallback is used by [`get_price`] when the live oracle is
-    /// unavailable or returns data that fails validation (stale or invalid).
-    /// Setting a fallback price to `0` effectively removes the fallback,
-    /// meaning that oracle failures will propagate as errors rather than
-    /// silently using a stale cached value.
-    ///
-    /// # Parameters
-    /// - `base_asset`: Address of the base asset (e.g. XLM contract).
-    /// - `quote_asset`: Address of the quote asset (e.g. USDC contract).
-    /// - `fallback_price`: Price expressed in the same fixed-point format as
-    ///   the oracle (`price / 10^decimals`). Pass `0` to clear the fallback.
-    /// - `decimals`: Decimal precision of `fallback_price`.
-    ///
-    /// # Returns
-    /// `Ok(())` on success.
-    ///
-    /// # Panics
-    /// Panics if the current ComplianceOfficer does not authorize the call.
+    //
+    // The fallback is used by [`get_price`] when the live oracle is
+    // unavailable or returns data that fails validation (stale or invalid).
+    // Setting a fallback price to `0` effectively removes the fallback,
+    // meaning that oracle failures will propagate as errors rather than
+    // silently using a stale cached value.
+    //
+    // # Parameters
+    // - `base_asset`: Address of the base asset (e.g. XLM contract).
+    // - `quote_asset`: Address of the quote asset (e.g. USDC contract).
+    // - `fallback_price`: Price expressed in the same fixed-point format as
+    //   the oracle (`price / 10^decimals`). Pass `0` to clear the fallback.
+    // - `decimals`: Decimal precision of `fallback_price`.
+    //
+    // # Returns
+    // `Ok(())` on success.
+    //
+    // # Panics
+    // Panics if the current ComplianceOfficer does not authorize the call.
     pub fn set_fallback_price(
         env: Env,
         base_asset: Address,
@@ -2264,13 +2264,13 @@ impl PaymentRouter {
     }
 
     /// Returns the stored fallback price for a (base, quote) asset pair, if any.
-    ///
-    /// # Parameters
-    /// - `base_asset`: Address of the base asset.
-    /// - `quote_asset`: Address of the quote asset.
-    ///
-    /// # Returns
-    /// `Some(PriceData)` if a fallback has been configured, `None` otherwise.
+    //
+    // # Parameters
+    // - `base_asset`: Address of the base asset.
+    // - `quote_asset`: Address of the quote asset.
+    //
+    // # Returns
+    // `Some(PriceData)` if a fallback has been configured, `None` otherwise.
     pub fn get_fallback_price(
         env: Env,
         base_asset: Address,
@@ -2284,25 +2284,25 @@ impl PaymentRouter {
     /// Fetches the current exchange rate for a `(base_asset, quote_asset)`
     /// pair from the configured price-feed oracle, validates it, and returns
     /// the result.
-    ///
-    /// Every failure path below first attempts to serve an admin-configured
-    /// fallback price for the pair; the oracle error is only surfaced when no
-    /// fallback exists.
-    ///
-    /// ## Validation flow
-    ///
-    /// 1. **Oracle configured?** - Otherwise `Err(Error::OracleNotConfigured)`.
-    /// 2. **Call oracle** - Invoke the oracle's `get_price`; a trapped or
-    ///    unavailable contract yields `Err(Error::OracleCallFailed)`.
-    /// 3. **Staleness check** - Reject a `price_data.timestamp` older than the
-    ///    configured threshold (default 3 600 s) with
-    ///    `Err(Error::OraclePriceStale)`. A threshold of `0` disables this check.
-    /// 4. **Validity check** - A price <= 0 is invalid
-    ///    (`Err(Error::OraclePriceInvalid)`).
-    /// 5. **Return** - The validated `PriceData` is returned to the caller.
-    ///
-    /// `base_asset` is typically the XLM native contract and `quote_asset` the
-    /// USDC contract.
+    //
+    // Every failure path below first attempts to serve an admin-configured
+    // fallback price for the pair; the oracle error is only surfaced when no
+    // fallback exists.
+    //
+    // ## Validation flow
+    //
+    // 1. **Oracle configured?** - Otherwise `Err(Error::OracleNotConfigured)`.
+    // 2. **Call oracle** - Invoke the oracle's `get_price`; a trapped or
+    //    unavailable contract yields `Err(Error::OracleCallFailed)`.
+    // 3. **Staleness check** - Reject a `price_data.timestamp` older than the
+    //    configured threshold (default 3 600 s) with
+    //    `Err(Error::OraclePriceStale)`. A threshold of `0` disables this check.
+    // 4. **Validity check** - A price <= 0 is invalid
+    //    (`Err(Error::OraclePriceInvalid)`).
+    // 5. **Return** - The validated `PriceData` is returned to the caller.
+    //
+    // `base_asset` is typically the XLM native contract and `quote_asset` the
+    // USDC contract.
     pub fn get_price(
         env: Env,
         base_asset: Address,
@@ -2378,20 +2378,20 @@ impl PaymentRouter {
     }
 
     /// Routes a payment from a sender to a recipient, deducting a platform fee.
-    ///
-    /// # Parameters
-    /// - `sender`: Address the funds are debited from; must authorize the call.
-    /// - `recipient`: Address to receive the funds (minus the platform fee).
-    /// - `token_address`: Contract ID of the token being transferred.
-    /// - `amount`: Amount to route, in the token's smallest unit. Must be
-    ///   positive and within the configured min/max and daily-limit bounds.
-    ///
-    /// This is the primary way for the admin to reset the timer without
-    /// changing any contract state. Routing a payment also bumps the
-    /// heartbeat automatically. A no-op when no backup admin is configured.
-    ///
-    /// Admin authorization is required. Works even while the contract is
-    /// frozen so the legitimate admin can keep the switch alive.
+    //
+    // # Parameters
+    // - `sender`: Address the funds are debited from; must authorize the call.
+    // - `recipient`: Address to receive the funds (minus the platform fee).
+    // - `token_address`: Contract ID of the token being transferred.
+    // - `amount`: Amount to route, in the token's smallest unit. Must be
+    //   positive and within the configured min/max and daily-limit bounds.
+    //
+    // This is the primary way for the admin to reset the timer without
+    // changing any contract state. Routing a payment also bumps the
+    // heartbeat automatically. A no-op when no backup admin is configured.
+    //
+    // Admin authorization is required. Works even while the contract is
+    // frozen so the legitimate admin can keep the switch alive.
     pub fn ping(env: Env) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -2413,19 +2413,19 @@ impl PaymentRouter {
     /// Dead man's switch claim: transfers admin rights to `claimant` if they
     /// are the configured backup admin and the admin has not pinged (directly
     /// or via routing a payment) for at least the configured timeout.
-    ///
-    /// Deliberately NOT timelocked and NOT blocked by a contract freeze: if
-    /// the primary admin is gone there is nobody left to execute a queued
-    /// action, and freezing must not be able to brick recovery.
-    ///
-    /// # Parameters
-    /// - `claimant`: Address claiming admin rights. Must be the configured
-    ///   backup admin and must authorize the call.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, `Err(Error::NoBackupAdmin)` if no backup is
-    /// configured, `Err(Error::Unauthorized)` if `claimant` is not the
-    /// backup, or `Err(Error::DmsNotReady)` if the timeout has not elapsed.
+    //
+    // Deliberately NOT timelocked and NOT blocked by a contract freeze: if
+    // the primary admin is gone there is nobody left to execute a queued
+    // action, and freezing must not be able to brick recovery.
+    //
+    // # Parameters
+    // - `claimant`: Address claiming admin rights. Must be the configured
+    //   backup admin and must authorize the call.
+    //
+    // # Returns
+    // `Ok(())` on success, `Err(Error::NoBackupAdmin)` if no backup is
+    // configured, `Err(Error::Unauthorized)` if `claimant` is not the
+    // backup, or `Err(Error::DmsNotReady)` if the timeout has not elapsed.
     pub fn claim_admin(env: Env, claimant: Address) -> Result<(), Error> {
         claimant.require_auth();
 
@@ -2475,25 +2475,25 @@ impl PaymentRouter {
     }
 
     /// Returns the current admin address.
-    ///
-    /// # Returns
-    /// `Some(admin)` if the contract is initialized, otherwise `None`.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Returns
+    // `Some(admin)` if the contract is initialized, otherwise `None`.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_admin(env: Env) -> Option<Address> {
         env.storage().instance().get(&DataKey::Admin)
     }
 
     /// Returns the dead man's switch configuration.
-    ///
-    /// # Returns
-    /// `(backup_admin, timeout_seconds, last_heartbeat, seconds_since_heartbeat)`.
-    /// `backup_admin` is `None` and the timestamps `0` when no backup is
-    /// configured.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Returns
+    // `(backup_admin, timeout_seconds, last_heartbeat, seconds_since_heartbeat)`.
+    // `backup_admin` is `None` and the timestamps `0` when no backup is
+    // configured.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_dead_mans_switch(env: Env) -> (Option<Address>, u64, u64, u64) {
         let backup = env.storage().instance().get(&DataKey::BackupAdmin);
         let timeout: u64 = env
@@ -2518,9 +2518,9 @@ impl PaymentRouter {
     /// Returns `true` if the dead man's switch is armed (a backup admin is
     /// configured) and the timeout has elapsed, i.e. `claim_admin` would
     /// currently succeed for the backup.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Panics
+    // Does not panic.
     pub fn is_dead_mans_switch_expired(env: Env) -> bool {
         let backup_set = env.storage().instance().has(&DataKey::BackupAdmin);
         if !backup_set {
@@ -2542,26 +2542,26 @@ impl PaymentRouter {
     // ── Dead Man's Switch — Operator Heartbeat (issue #889) ──────────────────
 
     /// Appoints `operator` as the designated heartbeat renewal address.
-    ///
-    /// The operator can call `renew_heartbeat` to reset the DMS clock without
-    /// holding any other admin privileges.  This avoids exposing cold-storage
-    /// admin keys for routine monthly renewals.
-    ///
-    /// Only one operator may be designated at a time; calling this again
-    /// overwrites the previous designation.
-    ///
-    /// # Parameters
-    /// - `operator`: Address to designate as the heartbeat operator.
-    ///
-    /// # Returns
-    /// `Ok(())` on success.
-    ///
-    /// # Errors
-    /// - `Error::NotInitialized` — contract has no admin.
-    /// - `Error::Unauthorized` — caller is not the admin.
-    ///
-    /// # Panics
-    /// Panics if the admin does not authorize the call.
+    //
+    // The operator can call `renew_heartbeat` to reset the DMS clock without
+    // holding any other admin privileges.  This avoids exposing cold-storage
+    // admin keys for routine monthly renewals.
+    //
+    // Only one operator may be designated at a time; calling this again
+    // overwrites the previous designation.
+    //
+    // # Parameters
+    // - `operator`: Address to designate as the heartbeat operator.
+    //
+    // # Returns
+    // `Ok(())` on success.
+    //
+    // # Errors
+    // - `Error::NotInitialized` — contract has no admin.
+    // - `Error::Unauthorized` — caller is not the admin.
+    //
+    // # Panics
+    // Panics if the admin does not authorize the call.
     pub fn set_heartbeat_operator(env: Env, operator: Address) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -2576,18 +2576,18 @@ impl PaymentRouter {
     }
 
     /// Removes the designated heartbeat operator.
-    ///
-    /// After removal, only the primary admin (`ping`) or a routed payment can
-    /// reset the DMS clock.
-    ///
-    /// # Returns
-    /// `Ok(())` on success.
-    ///
-    /// # Errors
-    /// - `Error::NotInitialized` — contract has no admin.
-    ///
-    /// # Panics
-    /// Panics if the admin does not authorize the call.
+    //
+    // After removal, only the primary admin (`ping`) or a routed payment can
+    // reset the DMS clock.
+    //
+    // # Returns
+    // `Ok(())` on success.
+    //
+    // # Errors
+    // - `Error::NotInitialized` — contract has no admin.
+    //
+    // # Panics
+    // Panics if the admin does not authorize the call.
     pub fn remove_heartbeat_operator(env: Env) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -2604,56 +2604,56 @@ impl PaymentRouter {
     }
 
     /// Returns the currently designated heartbeat operator, if any.
-    ///
-    /// # Returns
-    /// `Some(operator)` if one is configured, otherwise `None`.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Returns
+    // `Some(operator)` if one is configured, otherwise `None`.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_heartbeat_operator(env: Env) -> Option<Address> {
         dead_mans_switch::get_heartbeat_operator_internal(&env)
     }
 
     /// Renews the dead man's switch heartbeat on behalf of the configured
     /// heartbeat operator (issue #889).
-    ///
-    /// The `operator` address must match the stored `DataKey::HeartbeatOperator`
-    /// and must authorize this call.  The operator may **only** reset the
-    /// heartbeat timestamp — it cannot modify the backup admin address, the
-    /// DMS timeout, or any other contract parameter.
-    ///
-    /// # Parameters
-    /// - `operator`: The address claiming operator privileges.  Must match the
-    ///   configured heartbeat operator.
-    ///
-    /// # Returns
-    /// `Ok(())` on success.
-    ///
-    /// # Errors
-    /// - `Error::Unauthorized` — `operator` does not match the stored operator
-    ///   or no operator has been configured.
-    /// - `Error::InvalidDmsConfig` — the dead man's switch is not currently
-    ///   armed (no heartbeat timestamp exists).
-    ///
-    /// # Panics
-    /// Panics if `operator` does not authorize the call.
+    //
+    // The `operator` address must match the stored `DataKey::HeartbeatOperator`
+    // and must authorize this call.  The operator may **only** reset the
+    // heartbeat timestamp — it cannot modify the backup admin address, the
+    // DMS timeout, or any other contract parameter.
+    //
+    // # Parameters
+    // - `operator`: The address claiming operator privileges.  Must match the
+    //   configured heartbeat operator.
+    //
+    // # Returns
+    // `Ok(())` on success.
+    //
+    // # Errors
+    // - `Error::Unauthorized` — `operator` does not match the stored operator
+    //   or no operator has been configured.
+    // - `Error::InvalidDmsConfig` — the dead man's switch is not currently
+    //   armed (no heartbeat timestamp exists).
+    //
+    // # Panics
+    // Panics if `operator` does not authorize the call.
     pub fn renew_heartbeat(env: Env, operator: Address) -> Result<(), Error> {
         dead_mans_switch::renew_heartbeat(&env, &operator)
     }
 
     /// Recovers tokens accidentally sent directly to the contract address. Admin-only.
-    ///
-    /// # Parameters
-    /// - `token`: Contract ID of the token to recover.
-    /// - `amount`: Amount to transfer from the contract's balance to the admin.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call, or if the
-    /// token transfer fails (e.g. the contract's balance is below `amount`).
+    //
+    // # Parameters
+    // - `token`: Contract ID of the token to recover.
+    // - `amount`: Amount to transfer from the contract's balance to the admin.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call, or if the
+    // token transfer fails (e.g. the contract's balance is below `amount`).
     pub fn recover_tokens(env: Env, token: Address, amount: i128) -> Result<(), Error> {
         // Circuit breaker: token recovery is a non-essential state change (the
         // TreasuryManager still has `emergency_withdraw` while paused).
@@ -2668,29 +2668,29 @@ impl PaymentRouter {
     }
 
     /// Records a token as supported (no-op; routing accepts any token contract ID).
-    ///
-    /// # Parameters
-    /// - `_token`: Ignored; present for API compatibility.
-    ///
-    /// # Returns
-    /// Always `Ok(())`.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Parameters
+    // - `_token`: Ignored; present for API compatibility.
+    //
+    // # Returns
+    // Always `Ok(())`.
+    //
+    // # Panics
+    // Does not panic.
     pub fn add_supported_token(_env: Env, _token: Address) -> Result<(), Error> {
         Ok(())
     }
 
     /// Routes a payment from a sender to a recipient, deducting a platform fee.
-    ///
-    /// # Parameters
-    /// - `sender`: Address funds are debited from; must authorize call.
-    /// - `recipient`: Address to receive funds (minus platform fee).
-    /// - `token_address`: Contract ID of token transferred.
-    /// - `amount`: Amount to route, in token's smallest unit.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or appropriate `Error` on failure.
+    //
+    // # Parameters
+    // - `sender`: Address funds are debited from; must authorize call.
+    // - `recipient`: Address to receive funds (minus platform fee).
+    // - `token_address`: Contract ID of token transferred.
+    // - `amount`: Amount to route, in token's smallest unit.
+    //
+    // # Returns
+    // `Ok(())` on success, or appropriate `Error` on failure.
     pub fn route_payment(
         env: Env,
         sender: Address,
@@ -2764,10 +2764,10 @@ impl PaymentRouter {
     /// Settles a maker-signed cross-currency quote. The sender pays the
     /// quoted input to the maker, who supplies the quoted output directly to
     /// the recipient.
-    ///
-    /// The maker must authorize the settlement, and `signature` must be a
-    /// valid Ed25519 signature over the domain-separated quote payload using
-    /// `maker_pubkey`. Each `quote_id` can be settled only once.
+    //
+    // The maker must authorize the settlement, and `signature` must be a
+    // valid Ed25519 signature over the domain-separated quote payload using
+    // `maker_pubkey`. Each `quote_id` can be settled only once.
     pub fn route_payment_with_quote(
         env: Env,
         sender: Address,
@@ -2941,20 +2941,20 @@ impl PaymentRouter {
 
     /// Routes multiple payments in a single transaction. If any payment fails,
     /// the entire batch is reverted atomically.
-    ///
-    /// # Parameters
-    /// - `payments`: Batch of transfer instructions to apply in order. See
-    ///   [`Payment`] for per-item constraints.
-    ///
-    /// # Returns
-    /// `Ok(())` if every payment in the batch succeeds. Returns the first
-    /// error encountered (see `route_payment` for the possible `Err`
-    /// variants and their causes) if any payment fails; the Soroban host
-    /// reverts all storage and balance changes from the batch in that case.
-    ///
-    /// # Panics
-    /// Panics if any payment's `sender` does not authorize the call, or if
-    /// a token transfer to `platform_treasury` fails.
+    //
+    // # Parameters
+    // - `payments`: Batch of transfer instructions to apply in order. See
+    //   [`Payment`] for per-item constraints.
+    //
+    // # Returns
+    // `Ok(())` if every payment in the batch succeeds. Returns the first
+    // error encountered (see `route_payment` for the possible `Err`
+    // variants and their causes) if any payment fails; the Soroban host
+    // reverts all storage and balance changes from the batch in that case.
+    //
+    // # Panics
+    // Panics if any payment's `sender` does not authorize the call, or if
+    // a token transfer to `platform_treasury` fails.
     pub fn route_payments(env: Env, payments: Vec<Payment>) -> Result<(), Error> {
         let _guard = ReentrancyGuard::new(&env)?;
         if Self::is_frozen_internal(&env) {
@@ -3040,29 +3040,29 @@ impl PaymentRouter {
     }
 
     /// Returns the current meta-transaction nonce for a user.
-    ///
-    /// Relayers must use this nonce when building the signed payload.
-    /// The nonce starts at `0` and increments after each successful
-    /// `route_payment_meta`, preventing replay attacks.
+    //
+    // Relayers must use this nonce when building the signed payload.
+    // The nonce starts at `0` and increments after each successful
+    // `route_payment_meta`, preventing replay attacks.
     pub fn get_meta_nonce(env: Env, user: Address) -> u64 {
         Self::get_meta_nonce_internal(&env, &user)
     }
 
     /// Routes a payment authorised by an off-chain relayer's Ed25519 signature
     /// instead of the sender's on-chain authorization.
-    ///
-    /// # Parameters
-    /// - `sender`: Address whose funds are routed.
-    /// - `signer_pubkey`: Ed25519 public key that signed the payload.
-    /// - `recipient`: Destination address.
-    /// - `token_address`: Token contract ID.
-    /// - `amount`: Amount to route.
-    /// - `nonce`: Sender's current meta-transaction nonce.
-    /// - `deadline`: Expiration timestamp.
-    /// - `signature`: Ed25519 signature over canonical payload.
-    ///
-    /// # Returns
-    /// `Ok(())` once the payment has settled.
+    //
+    // # Parameters
+    // - `sender`: Address whose funds are routed.
+    // - `signer_pubkey`: Ed25519 public key that signed the payload.
+    // - `recipient`: Destination address.
+    // - `token_address`: Token contract ID.
+    // - `amount`: Amount to route.
+    // - `nonce`: Sender's current meta-transaction nonce.
+    // - `deadline`: Expiration timestamp.
+    // - `signature`: Ed25519 signature over canonical payload.
+    //
+    // # Returns
+    // `Ok(())` once the payment has settled.
     #[allow(clippy::too_many_arguments)]
     pub fn route_payment_meta(
         env: Env,
@@ -3344,27 +3344,27 @@ impl PaymentRouter {
 
     /// Routes a payment in any token, swapping it into the recipient's
     /// preferred token on the way.
-    ///
-    /// The swap-routed counterpart of [`PaymentRouter::route_payment`]: the same
-    /// fee, limit, blacklist, and freeze rules apply, with the conversion
-    /// inserted between pulling the funds and delivering them. The platform fee
-    /// is taken on the `buy_token` output, so `fee_cap` applies in `buy_token`
-    /// units for this route.
-    ///
-    /// # Parameters
-    /// - `payment`: The swap-routed transfer (see [`SwapPayment`]).
-    ///
-    /// # Returns
-    /// The amount of `buy_token` delivered to the recipient, after the
-    /// platform fee. Otherwise the payment is abandoned whole, with:
-    /// - `Err(Error::InvalidSwapParams)`, `Err(Error::SwapDeadlineExpired)`,
-    ///   `Err(Error::DexNotRegistered)`, `Err(Error::SwapFailed)`, or
-    ///   `Err(Error::SlippageExceeded)` for swap-specific problems,
-    /// - the same `Err` variants as `route_payment` otherwise.
-    ///
-    /// # Panics
-    /// Panics if `payment.sender` does not authorize the call, or if a token
-    /// transfer out of this contract fails.
+    //
+    // The swap-routed counterpart of [`PaymentRouter::route_payment`]: the same
+    // fee, limit, blacklist, and freeze rules apply, with the conversion
+    // inserted between pulling the funds and delivering them. The platform fee
+    // is taken on the `buy_token` output, so `fee_cap` applies in `buy_token`
+    // units for this route.
+    //
+    // # Parameters
+    // - `payment`: The swap-routed transfer (see [`SwapPayment`]).
+    //
+    // # Returns
+    // The amount of `buy_token` delivered to the recipient, after the
+    // platform fee. Otherwise the payment is abandoned whole, with:
+    // - `Err(Error::InvalidSwapParams)`, `Err(Error::SwapDeadlineExpired)`,
+    //   `Err(Error::DexNotRegistered)`, `Err(Error::SwapFailed)`, or
+    //   `Err(Error::SlippageExceeded)` for swap-specific problems,
+    // - the same `Err` variants as `route_payment` otherwise.
+    //
+    // # Panics
+    // Panics if `payment.sender` does not authorize the call, or if a token
+    // transfer out of this contract fails.
     pub fn route_payment_with_swap(env: Env, payment: SwapPayment) -> Result<i128, Error> {
         let _guard = ReentrancyGuard::new(&env)?;
         if Self::is_frozen_internal(&env) {
@@ -3380,21 +3380,21 @@ impl PaymentRouter {
     }
 
     /// Routes a payment through multiple DEX pools using split routing.
-    ///
-    /// Splits volume across multiple DEX pools according to `splits` weights (which must sum
-    /// to exactly 10,000 bps = 100%), executes swaps sequentially within the atomic transaction,
-    /// and aggregates total output tokens for the recipient (minus platform fee).
-    ///
-    /// # Parameters
-    /// - `sender`: Address paying with `sell_token`. Must authorize the call.
-    /// - `recipient`: Destination address receiving `buy_token`.
-    /// - `sell_token`: Contract address of token being sold.
-    /// - `buy_token`: Contract address of token being purchased.
-    /// - `amount_in`: Total amount of `sell_token` to divide and swap.
-    /// - `splits`: Array of [`SplitRoute`] specifying dex_address, weight_bps, and min_amount_out.
-    ///
-    /// # Returns
-    /// The net amount of `buy_token` delivered to recipient after platform fee.
+    //
+    // Splits volume across multiple DEX pools according to `splits` weights (which must sum
+    // to exactly 10,000 bps = 100%), executes swaps sequentially within the atomic transaction,
+    // and aggregates total output tokens for the recipient (minus platform fee).
+    //
+    // # Parameters
+    // - `sender`: Address paying with `sell_token`. Must authorize the call.
+    // - `recipient`: Destination address receiving `buy_token`.
+    // - `sell_token`: Contract address of token being sold.
+    // - `buy_token`: Contract address of token being purchased.
+    // - `amount_in`: Total amount of `sell_token` to divide and swap.
+    // - `splits`: Array of [`SplitRoute`] specifying dex_address, weight_bps, and min_amount_out.
+    //
+    // # Returns
+    // The net amount of `buy_token` delivered to recipient after platform fee.
     pub fn route_split_payment_with_swap(
         env: Env,
         sender: Address,
@@ -3429,19 +3429,19 @@ impl PaymentRouter {
     /// Routes several swap-routed payments in a single transaction. If any
     /// payment fails, the entire batch is reverted atomically, including any
     /// swaps that already executed earlier in the batch.
-    ///
-    /// # Parameters
-    /// - `payments`: Batch of swap-routed transfers to apply in order. See
-    ///   [`SwapPayment`] for per-item constraints.
-    ///
-    /// # Returns
-    /// The total amount of `buy_token` delivered across the batch, or the
-    /// first error encountered (see `route_payment_with_swap` for the
-    /// possible variants and their causes).
-    ///
-    /// # Panics
-    /// Panics if any payment's `sender` does not authorize the call, or if a
-    /// token transfer out of this contract fails.
+    //
+    // # Parameters
+    // - `payments`: Batch of swap-routed transfers to apply in order. See
+    //   [`SwapPayment`] for per-item constraints.
+    //
+    // # Returns
+    // The total amount of `buy_token` delivered across the batch, or the
+    // first error encountered (see `route_payment_with_swap` for the
+    // possible variants and their causes).
+    //
+    // # Panics
+    // Panics if any payment's `sender` does not authorize the call, or if a
+    // token transfer out of this contract fails.
     pub fn route_payments_with_swap(env: Env, payments: Vec<SwapPayment>) -> Result<i128, Error> {
         let _guard = ReentrancyGuard::new(&env)?;
         if Self::is_frozen_internal(&env) {
@@ -3471,25 +3471,25 @@ impl PaymentRouter {
     /// Asks a registered DEX how much `buy_token` a swap would return, and
     /// derives the `min_amount_out` the sender should use from the contract's
     /// configured slippage ceiling.
-    ///
-    /// This is a read-only cross-contract call: it moves no funds and changes no
-    /// state, so it is safe to call off-chain before building a
-    /// [`SwapPayment`].
-    ///
-    /// # Parameters
-    /// - `dex`: Contract ID of a registered DEX adapter.
-    /// - `sell_token`: Token the sender would pay with.
-    /// - `buy_token`: Token the recipient would be paid in.
-    /// - `amount_in`: Amount of `sell_token` to price, in its smallest unit.
-    ///
-    /// # Returns
-    /// A [`SwapQuote`] with the quoted output, the slippage-adjusted
-    /// `min_amount_out`, and the slippage ceiling used. Returns
-    /// `Err(Error::DexNotRegistered)` if `dex` was never registered or
-    /// `Err(Error::SwapFailed)` if the DEX quote call reverts.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // This is a read-only cross-contract call: it moves no funds and changes no
+    // state, so it is safe to call off-chain before building a
+    // [`SwapPayment`].
+    //
+    // # Parameters
+    // - `dex`: Contract ID of a registered DEX adapter.
+    // - `sell_token`: Token the sender would pay with.
+    // - `buy_token`: Token the recipient would be paid in.
+    // - `amount_in`: Amount of `sell_token` to price, in its smallest unit.
+    //
+    // # Returns
+    // A [`SwapQuote`] with the quoted output, the slippage-adjusted
+    // `min_amount_out`, and the slippage ceiling used. Returns
+    // `Err(Error::DexNotRegistered)` if `dex` was never registered or
+    // `Err(Error::SwapFailed)` if the DEX quote call reverts.
+    //
+    // # Panics
+    // Does not panic.
     pub fn quote_swap(
         env: Env,
         dex: Address,
@@ -3516,10 +3516,10 @@ impl PaymentRouter {
     }
 
     /// Routes a payment through a multi-hop swap path on a registered DEX.
-    ///
-    /// `path` must begin with `token_in` and end with `token_out`; `floors`
-    /// supplies the per-hop `min_amount_out` floors. The DEX is invoked once
-    /// per hop, and the final delivered amount is returned.
+    //
+    // `path` must begin with `token_in` and end with `token_out`; `floors`
+    // supplies the per-hop `min_amount_out` floors. The DEX is invoked once
+    // per hop, and the final delivered amount is returned.
     #[allow(clippy::too_many_arguments)]
     pub fn route_multihop_swap(
         env: Env,
@@ -3673,22 +3673,22 @@ impl PaymentRouter {
     // ── Swap configuration (sensitive; timelock-gated) ──────────────────────
 
     /// Allows swap routing to invoke a DEX router contract. Admin-only.
-    ///
-    /// Restricting cross-contract calls to a registered allowlist is what keeps
-    /// swap routing pointed at audited code.
-    ///
-    /// # Parameters
-    /// - `dex`: Contract ID of the DEX router to approve.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract has
-    /// no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::RegisterDex(…))`
-    /// and execute after 24 hours.
+    //
+    // Restricting cross-contract calls to a registered allowlist is what keeps
+    // swap routing pointed at audited code.
+    //
+    // # Parameters
+    // - `dex`: Contract ID of the DEX router to approve.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract has
+    // no admin set yet.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::RegisterDex(…))`
+    // and execute after 24 hours.
     pub fn register_dex(env: Env, dex: Address) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -3708,19 +3708,19 @@ impl PaymentRouter {
     }
 
     /// Stops swap routing from invoking a DEX router contract. Admin-only.
-    ///
-    /// # Parameters
-    /// - `dex`: Contract ID of the DEX router to revoke.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract has
-    /// no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::DeregisterDex(…))`
-    /// and execute after 24 hours.
+    //
+    // # Parameters
+    // - `dex`: Contract ID of the DEX router to revoke.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract has
+    // no admin set yet.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::DeregisterDex(…))`
+    // and execute after 24 hours.
     pub fn deregister_dex(env: Env, dex: Address) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -3736,39 +3736,39 @@ impl PaymentRouter {
     }
 
     /// Returns whether a DEX router is approved for swap routing.
-    ///
-    /// # Parameters
-    /// - `dex`: Contract ID to check.
-    ///
-    /// # Returns
-    /// `true` if the DEX may be used by `route_payment_with_swap`, `false`
-    /// otherwise.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Parameters
+    // - `dex`: Contract ID to check.
+    //
+    // # Returns
+    // `true` if the DEX may be used by `route_payment_with_swap`, `false`
+    // otherwise.
+    //
+    // # Panics
+    // Does not panic.
     pub fn is_dex_registered(env: Env, dex: Address) -> bool {
         Self::is_dex_registered_internal(&env, &dex)
     }
 
     /// Sets the maximum tolerated swap slippage. Admin-only.
-    ///
-    /// Applied against the `expected_amount_out` a caller supplies alongside a
-    /// quote, as a second guard on top of the per-payment `min_amount_out`
-    /// floor.
-    ///
-    /// # Parameters
-    /// - `max_slippage_bps`: New ceiling in basis points; `0` to `10_000`.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, `Err(Error::InvalidSwapParams)` if the value is
-    /// outside `0..=10_000`, or `Err(Error::NotInitialized)` if the contract has
-    /// no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
-    ///
-    /// DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetMaxSlippageBps(…))`
-    /// and execute after 24 hours.
+    //
+    // Applied against the `expected_amount_out` a caller supplies alongside a
+    // quote, as a second guard on top of the per-payment `min_amount_out`
+    // floor.
+    //
+    // # Parameters
+    // - `max_slippage_bps`: New ceiling in basis points; `0` to `10_000`.
+    //
+    // # Returns
+    // `Ok(())` on success, `Err(Error::InvalidSwapParams)` if the value is
+    // outside `0..=10_000`, or `Err(Error::NotInitialized)` if the contract has
+    // no admin set yet.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
+    //
+    // DEPRECATED for direct use.  Queue via `queue_action(ActionType::SetMaxSlippageBps(…))`
+    // and execute after 24 hours.
     pub fn set_max_slippage_bps(env: Env, max_slippage_bps: i128) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -3789,13 +3789,13 @@ impl PaymentRouter {
     }
 
     /// Returns the maximum tolerated swap slippage in basis points.
-    ///
-    /// # Returns
-    /// The configured `max_slippage_bps`, or the 1 000 bps (10%) default if
-    /// the contract has not been initialized.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Returns
+    // The configured `max_slippage_bps`, or the 1 000 bps (10%) default if
+    // the contract has not been initialized.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_max_slippage_bps(env: Env) -> i128 {
         Self::max_slippage_bps(&env)
     }
@@ -3834,39 +3834,39 @@ impl PaymentRouter {
     }
 
     /// Returns the available internal refund balance for a user and token.
-    ///
-    /// # Parameters
-    /// - `user`: Address whose refund balance to look up.
-    /// - `token`: Contract ID of the token.
-    ///
-    /// # Returns
-    /// The refundable balance for `(user, token)`, or `0` if none is held.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Parameters
+    // - `user`: Address whose refund balance to look up.
+    // - `token`: Contract ID of the token.
+    //
+    // # Returns
+    // The refundable balance for `(user, token)`, or `0` if none is held.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_refund_balance(env: Env, user: Address, token: Address) -> i128 {
         Self::get_refund_balance_internal(&env, &user, &token)
     }
 
     /// Withdraws a specific amount from the user's internal refund balance.
-    ///
-    /// A refund balance accrues when a `route_payment` / `route_payments`
-    /// transfer to the recipient fails (e.g. missing trustline) and the
-    /// funds are held by the contract on the sender's behalf instead.
-    ///
-    /// # Parameters
-    /// - `user`: Address withdrawing funds; must authorize the call.
-    /// - `token`: Contract ID of the token to withdraw.
-    /// - `amount`: Amount to withdraw. Must be positive and not exceed the
-    ///   current refund balance.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NoRefundAvailable)` if `amount`
-    /// is zero, negative, or greater than the available balance.
-    ///
-    /// # Panics
-    /// Panics if `user` does not authorize the call, or if the underlying
-    /// token transfer fails.
+    //
+    // A refund balance accrues when a `route_payment` / `route_payments`
+    // transfer to the recipient fails (e.g. missing trustline) and the
+    // funds are held by the contract on the sender's behalf instead.
+    //
+    // # Parameters
+    // - `user`: Address withdrawing funds; must authorize the call.
+    // - `token`: Contract ID of the token to withdraw.
+    // - `amount`: Amount to withdraw. Must be positive and not exceed the
+    //   current refund balance.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NoRefundAvailable)` if `amount`
+    // is zero, negative, or greater than the available balance.
+    //
+    // # Panics
+    // Panics if `user` does not authorize the call, or if the underlying
+    // token transfer fails.
     pub fn withdraw_refund(
         env: Env,
         user: Address,
@@ -3911,18 +3911,18 @@ impl PaymentRouter {
     }
 
     /// Claims and withdraws the entire available refund balance for a user and token.
-    ///
-    /// # Parameters
-    /// - `user`: Address withdrawing funds; must authorize the call.
-    /// - `token`: Contract ID of the token to withdraw.
-    ///
-    /// # Returns
-    /// `Ok(amount)` with the amount withdrawn, or
-    /// `Err(Error::NoRefundAvailable)` if the refund balance is zero.
-    ///
-    /// # Panics
-    /// Panics if `user` does not authorize the call, or if the underlying
-    /// token transfer fails.
+    //
+    // # Parameters
+    // - `user`: Address withdrawing funds; must authorize the call.
+    // - `token`: Contract ID of the token to withdraw.
+    //
+    // # Returns
+    // `Ok(amount)` with the amount withdrawn, or
+    // `Err(Error::NoRefundAvailable)` if the refund balance is zero.
+    //
+    // # Panics
+    // Panics if `user` does not authorize the call, or if the underlying
+    // token transfer fails.
     pub fn claim_all_refunds(env: Env, user: Address, token: Address) -> Result<i128, Error> {
         user.require_auth();
 
@@ -3936,22 +3936,22 @@ impl PaymentRouter {
     }
 
     /// Admin-only emergency withdrawal of tokens held by this contract.
-    ///
-    /// # Parameters
-    /// - `token`: Contract ID of the token to withdraw.
-    /// Admin-only emergency withdrawal of tokens held by this contract. TreasuryManager-protected.
-    ///
-    /// # Parameters
-    /// - `token`: Contract ID of the token to withdraw.
-    /// - `amount`: Amount to transfer from the contract's balance to the treasury manager.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
-    /// has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current TreasuryManager does not authorize the call, or if the
-    /// token transfer fails (e.g. the contract's balance is below `amount`).
+    //
+    // # Parameters
+    // - `token`: Contract ID of the token to withdraw.
+    // Admin-only emergency withdrawal of tokens held by this contract. TreasuryManager-protected.
+    //
+    // # Parameters
+    // - `token`: Contract ID of the token to withdraw.
+    // - `amount`: Amount to transfer from the contract's balance to the treasury manager.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract
+    // has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current TreasuryManager does not authorize the call, or if the
+    // token transfer fails (e.g. the contract's balance is below `amount`).
     pub fn emergency_withdraw(env: Env, token: Address, amount: i128) -> Result<(), Error> {
         let _guard = ReentrancyGuard::new(&env)?;
         let treasury_mgr = Self::require_role(&env, Role::TreasuryManager)?;
@@ -3995,27 +3995,27 @@ impl PaymentRouter {
     // group but still cannot upgrade the contract by itself. Both direct and
     // timelocked rotations require the existing group's approval threshold.
     /// Configures the multi-signature admin group that authorizes upgrades.
-    ///
-    /// The signer set is replaced wholesale: addresses that are not in
-    /// `signers` immediately lose the ability to approve, and a threshold
-    /// already reached for a pending hash is re-evaluated against the new
-    /// configuration.
-    ///
-    /// # Parameters
-    /// - `signers`: The N addresses whose signatures count. Must be non-empty
-    ///   and free of duplicates.
-    /// - `threshold`: The M signers required to authorize an upgrade. At least
-    ///   two approvals are required when the signer set has two or more members.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, `Err(Error::InvalidThreshold)` if the threshold
-    /// is outside the quorum bounds, `Err(Error::DuplicateSigner)` if a signer
-    /// occurs more than once, or `Err(Error::InsufficientApprovals)` if the
-    /// existing group has not approved the rotation, or
-    /// `Err(Error::NotInitialized)` if the contract has no admin set yet.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
+    //
+    // The signer set is replaced wholesale: addresses that are not in
+    // `signers` immediately lose the ability to approve, and a threshold
+    // already reached for a pending hash is re-evaluated against the new
+    // configuration.
+    //
+    // # Parameters
+    // - `signers`: The N addresses whose signatures count. Must be non-empty
+    //   and free of duplicates.
+    // - `threshold`: The M signers required to authorize an upgrade. At least
+    //   two approvals are required when the signer set has two or more members.
+    //
+    // # Returns
+    // `Ok(())` on success, `Err(Error::InvalidThreshold)` if the threshold
+    // is outside the quorum bounds, `Err(Error::DuplicateSigner)` if a signer
+    // occurs more than once, or `Err(Error::InsufficientApprovals)` if the
+    // existing group has not approved the rotation, or
+    // `Err(Error::NotInitialized)` if the contract has no admin set yet.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
     pub fn set_multisig_config(
         env: Env,
         signers: Vec<Address>,
@@ -4051,26 +4051,26 @@ impl PaymentRouter {
     }
 
     /// Returns the current multi-signature admin group.
-    ///
-    /// # Returns
-    /// The configured signers and threshold, or `Err(Error::MultisigNotInitialized)`
-    /// if `set_multisig_config` has not been called yet.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Returns
+    // The configured signers and threshold, or `Err(Error::MultisigNotInitialized)`
+    // if `set_multisig_config` has not been called yet.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_multisig_config(env: Env) -> Result<MultisigConfig, Error> {
         let (signers, threshold) = Self::load_multisig_config(&env)?;
         Ok(MultisigConfig { signers, threshold })
     }
 
     /// Records `signer`'s authorization of an upgrade to `new_wasm_hash`.
-    ///
-    /// # Parameters
-    /// - `signer`: The group member approving; must authorize this call.
-    /// - `new_wasm_hash`: The WASM hash being approved.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or appropriate `Error` on failure.
+    //
+    // # Parameters
+    // - `signer`: The group member approving; must authorize this call.
+    // - `new_wasm_hash`: The WASM hash being approved.
+    //
+    // # Returns
+    // `Ok(())` on success, or appropriate `Error` on failure.
     pub fn approve_upgrade(
         env: Env,
         signer: Address,
@@ -4114,23 +4114,23 @@ impl PaymentRouter {
     }
 
     /// Withdraws a signer's previously recorded approval of an upgrade.
-    ///
-    /// Lets a signer pull its signature back before the threshold is reached,
-    /// which is the way a group stops an upgrade it no longer wants without
-    /// having to rotate the whole signer set. Idempotent: withdrawing an
-    /// approval that was never recorded is a no-op.
-    ///
-    /// # Parameters
-    /// - `signer`: The group member withdrawing its approval; must authorize
-    ///   this call.
-    /// - `new_wasm_hash`: The WASM hash to withdraw the approval for.
-    ///
-    /// # Returns
-    /// `Ok(())` on success or `Err(Error::MultisigNotInitialized)` if no group
-    /// is configured.
-    ///
-    /// # Panics
-    /// Panics if `signer` does not authorize the call.
+    //
+    // Lets a signer pull its signature back before the threshold is reached,
+    // which is the way a group stops an upgrade it no longer wants without
+    // having to rotate the whole signer set. Idempotent: withdrawing an
+    // approval that was never recorded is a no-op.
+    //
+    // # Parameters
+    // - `signer`: The group member withdrawing its approval; must authorize
+    //   this call.
+    // - `new_wasm_hash`: The WASM hash to withdraw the approval for.
+    //
+    // # Returns
+    // `Ok(())` on success or `Err(Error::MultisigNotInitialized)` if no group
+    // is configured.
+    //
+    // # Panics
+    // Panics if `signer` does not authorize the call.
     pub fn revoke_upgrade_approval(
         env: Env,
         signer: Address,
@@ -4176,22 +4176,22 @@ impl PaymentRouter {
     }
 
     /// Discards every approval collected for `new_wasm_hash`. Admin-only.
-    ///
-    /// The blunt instrument for a compromised hash: it drops the quorum even
-    /// when the threshold was already met, so the group can force the group
-    /// back to zero signatures. Note that `upgrade` is permissionless once the
-    /// threshold is met, so the admin should prefer having signers revoke their
-    /// own approvals (or rotate the group) while the hash is still in flight.
-    ///
-    /// # Parameters
-    /// - `new_wasm_hash`: The WASM hash to clear approvals for.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract has
-    /// no admin set yet. Clearing a hash with no approvals is a no-op.
-    ///
-    /// # Panics
-    /// Panics if the current admin does not authorize the call.
+    //
+    // The blunt instrument for a compromised hash: it drops the quorum even
+    // when the threshold was already met, so the group can force the group
+    // back to zero signatures. Note that `upgrade` is permissionless once the
+    // threshold is met, so the admin should prefer having signers revoke their
+    // own approvals (or rotate the group) while the hash is still in flight.
+    //
+    // # Parameters
+    // - `new_wasm_hash`: The WASM hash to clear approvals for.
+    //
+    // # Returns
+    // `Ok(())` on success, or `Err(Error::NotInitialized)` if the contract has
+    // no admin set yet. Clearing a hash with no approvals is a no-op.
+    //
+    // # Panics
+    // Panics if the current admin does not authorize the call.
     pub fn cancel_upgrade(env: Env, new_wasm_hash: BytesN<32>) -> Result<(), Error> {
         let admin = Self::require_admin(&env)?;
         admin.require_auth();
@@ -4212,16 +4212,16 @@ impl PaymentRouter {
 
     /// Returns the signers whose approval of an upgrade to `new_wasm_hash`
     /// currently counts.
-    ///
-    /// Approvals cast by a signer that has since been rotated out of the group
-    /// are omitted, so this list always agrees with `is_upgrade_authorized`.
-    ///
-    /// # Returns
-    /// The counted approvals in the order they were recorded, or an empty
-    /// vector if the hash has none. Empty when no group is configured.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // Approvals cast by a signer that has since been rotated out of the group
+    // are omitted, so this list always agrees with `is_upgrade_authorized`.
+    //
+    // # Returns
+    // The counted approvals in the order they were recorded, or an empty
+    // vector if the hash has none. Empty when no group is configured.
+    //
+    // # Panics
+    // Does not panic.
     pub fn get_upgrade_approvals(env: Env, new_wasm_hash: BytesN<32>) -> Vec<Address> {
         match Self::load_multisig_config(&env) {
             Ok((signers, _)) => Self::load_effective_approvals(&env, &signers, &new_wasm_hash),
@@ -4232,13 +4232,13 @@ impl PaymentRouter {
     }
 
     /// Returns whether an upgrade to `new_wasm_hash` is already authorized.
-    ///
-    /// # Returns
-    /// `true` once `M` group members have approved that exact hash.
-    /// `Err(Error::MultisigNotInitialized)` if no group is configured.
-    ///
-    /// # Panics
-    /// Does not panic.
+    //
+    // # Returns
+    // `true` once `M` group members have approved that exact hash.
+    // `Err(Error::MultisigNotInitialized)` if no group is configured.
+    //
+    // # Panics
+    // Does not panic.
     pub fn is_upgrade_authorized(env: Env, new_wasm_hash: BytesN<32>) -> Result<bool, Error> {
         Self::check_upgrade_authorized(&env, &new_wasm_hash)
     }
@@ -4252,18 +4252,18 @@ impl PaymentRouter {
     // is not a way around it.
     /// Replaces this contract's WASM with a previously uploaded version, once
     /// the multi-signature group has authorized that exact hash.
-    ///
-    /// # Parameters
-    /// - `new_wasm_hash`: Hash of a WASM blob previously uploaded to the
-    ///   network. Must match a hash with at least `threshold` approvals.
-    ///
-    /// # Returns
-    /// `Ok(())` on success, `Err(Error::MultisigNotInitialized)` if no group
-    /// is configured, or `Err(Error::InsufficientApprovals)` if fewer than
-    /// `threshold` members have approved this hash.
-    ///
-    /// # Panics
-    /// Panics if `new_wasm_hash` does not reference an uploaded WASM blob.
+    //
+    // # Parameters
+    // - `new_wasm_hash`: Hash of a WASM blob previously uploaded to the
+    //   network. Must match a hash with at least `threshold` approvals.
+    //
+    // # Returns
+    // `Ok(())` on success, `Err(Error::MultisigNotInitialized)` if no group
+    // is configured, or `Err(Error::InsufficientApprovals)` if fewer than
+    // `threshold` members have approved this hash.
+    //
+    // # Panics
+    // Panics if `new_wasm_hash` does not reference an uploaded WASM blob.
     pub fn upgrade(env: Env, new_wasm_hash: BytesN<32>) -> Result<(), Error> {
         let approvals = Self::require_upgrade_authorized(&env, &new_wasm_hash)?;
 
@@ -4283,14 +4283,14 @@ impl PaymentRouter {
     }
 
     /// Returns the contract version.
-    ///
-    /// This is a read-only view function: it does not write to ledger storage
-    /// and costs only the base invocation fee.  The UI calls this before
-    /// submitting transactions to confirm it is compatible with the deployed
-    /// contract.
-    ///
-    /// # Returns
-    /// A [`String`] in the form `"MAJOR.MINOR.PATCH"` (e.g. `"1.0.0"`).
+    //
+    // This is a read-only view function: it does not write to ledger storage
+    // and costs only the base invocation fee.  The UI calls this before
+    // submitting transactions to confirm it is compatible with the deployed
+    // contract.
+    //
+    // # Returns
+    // A [`String`] in the form `"MAJOR.MINOR.PATCH"` (e.g. `"1.0.0"`).
     pub fn version(env: Env) -> String {
         String::from_str(&env, Self::CONTRACT_VERSION)
     }
@@ -4304,11 +4304,11 @@ impl PaymentRouter {
 impl PaymentRouter {
     /// Commits a SHA-256 Merkle root of a batch of payment-record snapshots
     /// into persistent storage, opening a new archive epoch.
-    ///
-    /// Call this before `prune_archived_entries`. Requires TreasuryManager.
-    /// Returns the new epoch number.
-    ///
-    /// Errors: NotInitialized, ContractFrozen.
+    //
+    // Call this before `prune_archived_entries`. Requires TreasuryManager.
+    // Returns the new epoch number.
+    //
+    // Errors: NotInitialized, ContractFrozen.
     pub fn commit_archive_root(
         env: Env,
         root: BytesN<32>,
@@ -4393,13 +4393,13 @@ impl PaymentRouter {
     }
 
     /// Deletes on-chain ledger entries committed via `commit_archive_root`.
-    ///
-    /// Requires the epoch from a prior commit call. Silently skips absent
-    /// entries. Returns the count of entries removed.
-    ///
-    /// Supported: UserVolume, UserSpending, RefundBalance.
-    /// Errors: NotInitialized, ContractFrozen, TimelockNotFound (unknown epoch).
-    /// Requires TreasuryManager.
+    //
+    // Requires the epoch from a prior commit call. Silently skips absent
+    // entries. Returns the count of entries removed.
+    //
+    // Supported: UserVolume, UserSpending, RefundBalance.
+    // Errors: NotInitialized, ContractFrozen, TimelockNotFound (unknown epoch).
+    // Requires TreasuryManager.
     pub fn prune_archived_entries(
         env: Env,
         committed_epoch: u64,
