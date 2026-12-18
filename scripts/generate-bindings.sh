@@ -10,7 +10,7 @@
 # the contract's public interface changes and commit the result.
 #
 # Requirements:
-#   - cargo with the wasm32-unknown-unknown target installed (to build the contract)
+#   - cargo with the wasm32v1-none target installed (to build the contract)
 #   - the stellar (or soroban) CLI: https://github.com/stellar/stellar-cli
 #
 # You can point the script at a specific CLI binary with the STELLAR_CLI env
@@ -23,7 +23,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONTRACT_DIR="$ROOT/payment_router"
 PACKAGE_DIR="$ROOT/packages/types"
 PACKAGE_NAME="@stellar-tags/payment-router"
-WASM_REL="../target/wasm32-unknown-unknown/release/payment_router.wasm"
+WASM_REL="../target/wasm32v1-none/release/payment_router.wasm"
 
 # --- 1. Locate the CLI ------------------------------------------------------
 CLI="${STELLAR_CLI:-}"
@@ -58,8 +58,8 @@ if ! command -v cargo >/dev/null 2>&1; then
 fi
 
 # --- 2. Build the contract WASM ---------------------------------------------
-echo "Building payment_router contract (wasm32-unknown-unknown, release)..."
-"$CARGO" build --manifest-path "$CONTRACT_DIR/Cargo.toml" --target wasm32-unknown-unknown --release
+echo "Building payment_router contract (wasm32v1-none, release)..."
+"$CARGO" build --manifest-path "$CONTRACT_DIR/Cargo.toml" --target wasm32v1-none --release
 
 # `payment_router` is a workspace member, so cargo writes the artifact to the
 # workspace target directory rather than to one under the crate. Look in both

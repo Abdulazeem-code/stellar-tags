@@ -1,4 +1,8 @@
 #![no_std]
+// soroban-sdk 23+ deprecates `Events::publish` in favour of `#[contractevent]`.
+// The events are kept as-is so their on-chain topics and data stay identical
+// for the Horizon listener and the indexers that already decode them.
+#![allow(deprecated)]
 //! Time-Weighted Average Price (TWAP) oracle for the stellar-tags contracts.
 //!
 //! The oracle records append-only price observations and exposes a TWAP over a
@@ -31,12 +35,16 @@ use soroban_sdk::{
 };
 
 /// A Soroban-compatible 256-bit unsigned integer type backed by high and low 128-bit words.
+/// Named `Uint256` because soroban-sdk reserves `U256` for its own type;
+/// the `U256` alias below keeps the rest of the crate unchanged.
 #[contracttype]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord, Default)]
-pub struct U256 {
+pub struct Uint256 {
     pub hi: u128,
     pub lo: u128,
 }
+
+pub type U256 = Uint256;
 
 #[allow(non_camel_case_types)]
 pub type u256 = U256;
@@ -480,7 +488,7 @@ fn oracle_price_digest(
         signer.clone(),
     )
         .to_xdr(env);
-    env.crypto().sha256(&encoded)
+    env.crypto().sha256(&encoded).into()
 }
 
 #[contract]

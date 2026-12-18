@@ -66,7 +66,7 @@ Replace placeholders (`<...>`) with your values.
 cd subscription
 soroban contract build
 soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/subscription.wasm \
+  --wasm target/wasm32v1-none/release/subscription.wasm \
   --source <PAYER_IDENTITY> \
   --network testnet
 
@@ -126,5 +126,5 @@ soroban contract invoke \
 cargo test -p subscription
 cargo clippy -p subscription -- -D warnings
 cargo fmt --all -- --check
-cargo build -p subscription --target wasm32-unknown-unknown --release
+cargo build -p subscription --target wasm32v1-none --release
 ```

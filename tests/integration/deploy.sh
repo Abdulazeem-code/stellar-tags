@@ -7,8 +7,8 @@
 #   - Docker running with the standalone network up:
 #       docker compose --profile integration up -d stellar-standalone
 #   - The `soroban` CLI installed (https://soroban.stellar.org/docs/reference/cli)
-#   - Rust toolchain with the `wasm32-unknown-unknown` target:
-#       rustup target add wasm32-unknown-unknown
+#   - Rust toolchain with the `wasm32v1-none` target:
+#       rustup target add wasm32v1-none
 #
 # Outputs the deployed contract ID to stdout and writes it to
 # tests/integration/.contract-id so the integration test can read it.
@@ -28,9 +28,9 @@ FUNDED_SECRET="${FUNDED_SECRET:-SBFGFF27Y64ZUGFAIG5AMJGQODZZKV2OQOEF4QN2G2K6GZ2Y
 
 echo "==> Building payment_router contract (release wasm) ..."
 cd "${CONTRACT_DIR}"
-cargo build --release --target wasm32-unknown-unknown
+cargo build --release --target wasm32v1-none
 
-WASM_PATH="${CONTRACT_DIR}/target/wasm32-unknown-unknown/release/payment_router.wasm"
+WASM_PATH="${CONTRACT_DIR}/target/wasm32v1-none/release/payment_router.wasm"
 if [ ! -f "${WASM_PATH}" ]; then
   echo "ERROR: wasm not found at ${WASM_PATH}" >&2
   exit 1

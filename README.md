@@ -88,7 +88,7 @@ flowchart TD
 ## Quick start
 
 **You need:** Node 22, Docker, and (for contracts) Rust stable with the
-`wasm32-unknown-unknown` target and the [`stellar` CLI](https://developers.stellar.org/docs/tools/cli).
+`wasm32v1-none` target and the [`stellar` CLI](https://developers.stellar.org/docs/tools/cli).
 
 ```bash
 git clone https://github.com/Abdulazeem-code/stellar-tags.git

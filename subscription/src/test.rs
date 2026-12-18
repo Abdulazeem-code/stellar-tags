@@ -53,6 +53,9 @@ fn create_and_get_subscription() {
     let (env, contract_id, client, payer, merchant, token, _admin) = setup();
 
     let id = client.create(&payer, &merchant, &token.address, &100, &3600, &12);
+    // soroban-sdk 22+ only keeps the latest invocation's events, so capture
+    // them before the read-only calls below.
+    let events = all_events(&env);
     assert_eq!(id, 1);
 
     let sub = client.get(&id).expect("subscription should exist");
@@ -73,7 +76,7 @@ fn create_and_get_subscription() {
         Vec::from_array(&env, [1u64])
     );
 
-    let created = env.events().all().iter().find(|(_, topics, _)| {
+    let created = events.iter().find(|(_, topics, _)| {
         if topics.len() != 2 {
             return false;
         }
@@ -166,6 +169,9 @@ fn cancel_by_payer_and_no_further_charges() {
     token.approve(&payer, &contract_id, &1_000, &10_000);
 
     client.cancel(&payer, &id);
+    // soroban-sdk 22+ only keeps the latest invocation's events, so capture
+    // them before the read-only calls below.
+    let events = all_events(&env);
     let sub = client.get(&id).unwrap();
     assert!(!sub.active);
 
@@ -173,7 +179,7 @@ fn cancel_by_payer_and_no_further_charges() {
     let err = client.try_charge(&id).err().unwrap();
     assert_eq!(err, Ok(Error::NotActive));
 
-    let canceled = env.events().all().iter().any(|(_, topics, _)| {
+    let canceled = events.iter().any(|(_, topics, _)| {
         if topics.len() != 2 {
             return false;
         }
@@ -209,11 +215,14 @@ fn insufficient_allowance_emits_charge_failed_without_panic() {
     advance_time(&env, 100);
 
     let charged = client.charge(&id);
+    // soroban-sdk 22+ only keeps the latest invocation's events, so capture
+    // them before the read-only calls below.
+    let events = all_events(&env);
     assert_eq!(charged, 0);
     assert_eq!(token.balance(&merchant), 0);
     assert_eq!(client.get(&id).unwrap().charged_count, 0);
 
-    let failed = env.events().all().iter().any(|(_, topics, _)| {
+    let failed = events.iter().any(|(_, topics, _)| {
         if topics.len() != 2 {
             return false;
         }
@@ -235,11 +244,14 @@ fn insufficient_balance_emits_charge_failed_without_panic() {
 
     advance_time(&env, 100);
     let charged = client.charge(&id);
+    // soroban-sdk 22+ only keeps the latest invocation's events, so capture
+    // them before the read-only calls below.
+    let events = all_events(&env);
     assert_eq!(charged, 0);
     assert_eq!(token.balance(&merchant), 0);
     assert_eq!(client.get(&id).unwrap().charged_count, 0);
 
-    let failed = env.events().all().iter().any(|(_, topics, _)| {
+    let failed = events.iter().any(|(_, topics, _)| {
         if topics.len() != 2 {
             return false;
         }
@@ -248,4 +260,28 @@ fn insufficient_balance_emits_charge_failed_without_panic() {
         t0 == Symbol::new(&env, "charge_failed") && t1 == id
     });
     assert!(failed, "charge_failed event should be emitted");
+}
+
+/// soroban-sdk 23+ hands test events back as XDR. Rebuild the
+/// `(contract, topics, data)` tuples these tests were written against.
+fn all_events(
+    env: &soroban_sdk::Env,
+) -> soroban_sdk::Vec<(
+    soroban_sdk::Address,
+    soroban_sdk::Vec<soroban_sdk::Val>,
+    soroban_sdk::Val,
+)> {
+    use soroban_sdk::{xdr, Address, TryFromVal, Val, Vec};
+    let mut out = Vec::new(env);
+    for event in env.events().all().events() {
+        let xdr::ContractEventBody::V0(body) = &event.body;
+        let contract = event.contract_id.clone().expect("contract event");
+        let address = Address::try_from_val(env, &xdr::ScAddress::Contract(contract)).unwrap();
+        let mut topics = Vec::new(env);
+        for topic in &body.topics {
+            topics.push_back(Val::try_from_val(env, topic).unwrap());
+        }
+        out.push_back((address, topics, Val::try_from_val(env, &body.data).unwrap()));
+    }
+    out
 }

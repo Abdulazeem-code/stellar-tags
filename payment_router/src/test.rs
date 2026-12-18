@@ -24,7 +24,7 @@ struct MockLendingProtocol;
 impl MockLendingProtocol {
     pub fn deposit(env: Env, from: Address, token: Address, amount: i128) {
         from.require_auth();
-        token::Client::new(&env, &token).transfer(&from, &env.current_contract_address(), &amount);
+        token::Client::new(&env, &token).transfer(&from, env.current_contract_address(), &amount);
         let key = MockLendingKey::Principal(token);
         let current: i128 = env.storage().instance().get(&key).unwrap_or(0);
         env.storage().instance().set(&key, &(current + amount));
@@ -903,6 +903,9 @@ fn test_execute_batch_actions_three_distinct_actions_success() {
 
     let nonces = vec![&env, n1, n2, n3];
     client.execute_batch_actions(&nonces);
+    // soroban-sdk 22+ only keeps the latest invocation's events, so capture
+    // them before the read-only calls below.
+    let events = all_events(&env);
 
     // Verify all 3 distinct actions executed together
     assert_eq!(client.get_fee(), 250);
@@ -924,7 +927,6 @@ fn test_execute_batch_actions_three_distinct_actions_success() {
     );
 
     // Verify batch_actions_executed event was emitted with the list of nonces
-    let events = env.events().all();
     let found = events.iter().any(|(_, topics, data)| {
         if topics.is_empty() {
             return false;
@@ -1154,7 +1156,7 @@ fn test_queue_action_emits_event() {
 
     client.queue_action(&ActionType::SetFeeBps(200));
 
-    let events = env.events().all();
+    let events = all_events(&env);
     let found = events.iter().any(|(_, topics, _)| {
         if topics.is_empty() {
             return false;
@@ -1176,7 +1178,7 @@ fn test_freeze_emits_event() {
 
     client.emergency_freeze();
 
-    let events = env.events().all();
+    let events = all_events(&env);
     let found = events.iter().any(|(_, topics, _)| {
         if topics.is_empty() {
             return false;
@@ -1279,7 +1281,7 @@ fn test_set_pause_emits_event() {
 
     client.set_pause(&true);
 
-    let events = env.events().all();
+    let events = all_events(&env);
     assert!(!events.is_empty());
     let (_, topics, _) = events.get(0).unwrap();
     assert_eq!(topics.len(), 1);
@@ -1305,7 +1307,7 @@ fn test_route_payment_emits_payment_initiated_event() {
         .mock_all_auths()
         .route_payment(&sender, &recipient, &token_address, &5_000);
 
-    let events = env.events().all();
+    let events = all_events(&env);
     assert!(!events.is_empty());
 
     let mut found = false;
@@ -1344,7 +1346,7 @@ fn test_route_payment_emits_routed_event() {
     let amount = 2_000i128;
     client.route_payment(&sender, &recipient, &token_address, &amount);
 
-    let events = env.events().all();
+    let events = all_events(&env);
     assert!(!events.is_empty());
 
     // Find the "routed" event by topic
@@ -1863,13 +1865,13 @@ fn test_role_changes_emit_events() {
     client.initialize(&admin, &treasury, &100, &1000, &PaymentRouter::MAX_AMOUNT);
 
     client.grant_role(&admin, &pauser, &Role::Pauser);
-    let (_, topics, _) = env.events().all().last().unwrap();
+    let (_, topics, _) = all_events(&env).last().unwrap();
     let assigned: Symbol = topics.get(0).unwrap().try_into_val(&env).unwrap();
     assert_eq!(assigned, Symbol::new(&env, "role_assigned"));
     assert!(client.has_role(&pauser, &Role::Pauser));
 
     client.revoke_role(&admin, &pauser, &Role::Pauser);
-    let (_, topics, _) = env.events().all().last().unwrap();
+    let (_, topics, _) = all_events(&env).last().unwrap();
     let revoked: Symbol = topics.get(0).unwrap().try_into_val(&env).unwrap();
     assert_eq!(revoked, Symbol::new(&env, "role_revoked"));
 }
@@ -2119,7 +2121,7 @@ fn sign_meta_payload(
     payload.append(&nonce.to_xdr(env));
     payload.append(&deadline.to_xdr(env));
     let hash = env.crypto().sha256(&payload);
-    let msg = soroban_sdk::Bytes::from(&hash);
+    let msg = soroban_sdk::Bytes::from(&hash.to_bytes());
     let mut buf = [0u8; 32];
     msg.copy_into_slice(&mut buf);
     let sig = signing_key.sign(&buf);
@@ -2148,7 +2150,7 @@ fn sign_quote_payload(
     ));
     let hash = env.crypto().sha256(&payload);
     let mut message = [0u8; 32];
-    soroban_sdk::Bytes::from(&hash).copy_into_slice(&mut message);
+    soroban_sdk::Bytes::from(&hash.to_bytes()).copy_into_slice(&mut message);
     BytesN::from_array(env, &signing_key.sign(&message).to_bytes())
 }
 
@@ -4440,7 +4442,7 @@ impl MockDex {
     pub fn probe_self_take(env: Env, token_addr: Address, from: Address, amount: i128) -> i128 {
         from.require_auth();
         let c = token::Client::new(&env, &token_addr);
-        c.transfer(&from, &env.current_contract_address(), &amount);
+        c.transfer(&from, env.current_contract_address(), &amount);
         amount
     }
 
@@ -5200,7 +5202,7 @@ fn test_swap_emits_a_swap_executed_event() {
     f.client.route_payment_with_swap(&f.payment(10_000, 1));
 
     let env = f.env.clone();
-    let events = env.events().all();
+    let events = all_events(&env);
     let mut swap_event = None;
     for evt in events.iter() {
         let (contract_id, topics, data) = evt.clone();
@@ -5253,7 +5255,7 @@ fn test_version_is_non_empty() {
     let v = client.version();
 
     // A Soroban String's byte length is accessible via .len()
-    assert!(v.len() > 0, "version must not be empty");
+    assert!(!v.is_empty(), "version must not be empty");
 }
 
 // ── Issue #890: Tiered Circuit Breaker Tests ─────────────────────────────────
@@ -5613,4 +5615,28 @@ fn test_operator_cannot_change_backup_admin() {
         backup,
         "operator appointment must not change the backup admin"
     );
+}
+
+/// soroban-sdk 23+ hands test events back as XDR. Rebuild the
+/// `(contract, topics, data)` tuples these tests were written against.
+fn all_events(
+    env: &soroban_sdk::Env,
+) -> soroban_sdk::Vec<(
+    soroban_sdk::Address,
+    soroban_sdk::Vec<soroban_sdk::Val>,
+    soroban_sdk::Val,
+)> {
+    use soroban_sdk::{xdr, Address, TryFromVal, Val, Vec};
+    let mut out = Vec::new(env);
+    for event in env.events().all().events() {
+        let xdr::ContractEventBody::V0(body) = &event.body;
+        let contract = event.contract_id.clone().expect("contract event");
+        let address = Address::try_from_val(env, &xdr::ScAddress::Contract(contract)).unwrap();
+        let mut topics = Vec::new(env);
+        for topic in &body.topics {
+            topics.push_back(Val::try_from_val(env, topic).unwrap());
+        }
+        out.push_back((address, topics, Val::try_from_val(env, &body.data).unwrap()));
+    }
+    out
 }

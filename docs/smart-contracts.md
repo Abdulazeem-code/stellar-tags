@@ -48,7 +48,7 @@ ABI, so the React dashboard gets end-to-end type safety with the Rust contract
 instead of manually copying contract IDs and argument shapes.
 
 Regenerate the bindings after any change to the contract's public interface
-(the contract must build with the `wasm32-unknown-unknown` target, and the
+(the contract must build with the `wasm32v1-none` target, and the
 `stellar` CLI must be on your PATH):
 
 ```bash

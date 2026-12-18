@@ -626,18 +626,25 @@ fn mint_is_blocked_while_paused() {
 fn emits_standard_transfer_and_control_events() {
     let f = Fixture::new();
 
-    f.token.transfer(&f.alice, &f.bob, &1_000);
-    f.token.pause();
-    f.token.freeze(&f.bob);
-
+    // `events().all()` only holds the latest invocation's events, so read
+    // them after each call.
     let mut names: Vec<Symbol> = Vec::new(&f.env);
-    for (_, topics, _) in f.env.events().all() {
-        if let Some(first) = topics.first() {
-            if let Ok(name) = Symbol::try_from_val(&f.env, &first) {
-                names.push_back(name);
-            }
-        }
-    }
+    f.token.transfer(&f.alice, &f.bob, &1_000);
+    names.append(&event_names(&f.env));
+    f.token.pause();
+    names.append(&event_names(&f.env));
+    f.token.freeze(&f.bob);
+    names.append(&event_names(&f.env));
+
+    // `init` comes from initialize(), so check it on a fresh token.
+    let fresh = PausableTokenClient::new(&f.env, &f.env.register_contract(None, PausableToken));
+    fresh.initialize(
+        &f.admin,
+        &String::from_str(&f.env, "Pausable USD"),
+        &String::from_str(&f.env, "PUSD"),
+        &7,
+    );
+    names.append(&event_names(&f.env));
 
     assert!(names.contains(symbol_short!("transfer")));
     assert!(names.contains(symbol_short!("paused")));
@@ -834,7 +841,7 @@ fn emits_time_bound_freeze_events() {
     f.token.freeze_account_until(&f.bob, &5_000);
 
     let mut names: Vec<Symbol> = Vec::new(&f.env);
-    for (_, topics, _) in f.env.events().all() {
+    for (_, topics, _) in all_events(&f.env) {
         if let Some(first) = topics.first() {
             if let Ok(name) = Symbol::try_from_val(&f.env, &first) {
                 names.push_back(name);
@@ -1282,17 +1289,11 @@ fn emits_compliance_hook_events() {
     let f = Fixture::new();
     let hook_id = f.env.register_contract(None, MockComplianceHook);
 
-    f.token.set_compliance_hook(&hook_id);
-    f.token.remove_compliance_hook();
-
     let mut names: Vec<Symbol> = Vec::new(&f.env);
-    for (_, topics, _) in f.env.events().all() {
-        if let Some(first) = topics.first() {
-            if let Ok(name) = Symbol::try_from_val(&f.env, &first) {
-                names.push_back(name);
-            }
-        }
-    }
+    f.token.set_compliance_hook(&hook_id);
+    names.append(&event_names(&f.env));
+    f.token.remove_compliance_hook();
+    names.append(&event_names(&f.env));
 
     assert!(names.contains(symbol_short!("set_hook")));
     assert!(names.contains(symbol_short!("del_hook")));
@@ -1309,10 +1310,11 @@ fn admin_can_set_max_supply() {
     let f = Fixture::new();
     let new_cap = 5_000_000;
     f.token.set_max_supply(&new_cap);
+    let events = all_events(&f.env);
     assert_eq!(f.token.max_supply(), new_cap);
 
     let mut found_event = false;
-    for (_, topics, data) in f.env.events().all() {
+    for (_, topics, data) in events {
         if let Some(first) = topics.first() {
             if let Ok(name) = Symbol::try_from_val(&f.env, &first) {
                 if name == symbol_short!("set_cap") {
@@ -1379,6 +1381,7 @@ fn batch_mint_distributes_tokens_accurately() {
     amounts.push_back(300);
 
     f.token.batch_mint(&recipients, &amounts);
+    let events = all_events(&f.env);
 
     assert_eq!(f.token.balance(&r1), 100);
     assert_eq!(f.token.balance(&r2), 200);
@@ -1387,7 +1390,7 @@ fn batch_mint_distributes_tokens_accurately() {
 
     let mut mint_count = 0;
     let mut found_batch_event = false;
-    for (_, topics, data) in f.env.events().all() {
+    for (_, topics, data) in events {
         if let Some(first) = topics.first() {
             if let Ok(name) = Symbol::try_from_val(&f.env, &first) {
                 if name == symbol_short!("mint") {
@@ -1400,7 +1403,9 @@ fn batch_mint_distributes_tokens_accurately() {
             }
         }
     }
-    assert_eq!(mint_count, 5);
+    // One `mint` per recipient. The fixture's two setup mints are earlier
+    // invocations and are not part of `events` any more.
+    assert_eq!(mint_count, 3);
     assert!(found_batch_event);
 }
 
@@ -1635,4 +1640,41 @@ fn supply_cap_and_batch_mint_require_initialization() {
         token.try_batch_mint(&recipients, &amounts),
         Err(Ok(Error::NotInitialized))
     );
+}
+
+/// soroban-sdk 23+ hands test events back as XDR. Rebuild the
+/// `(contract, topics, data)` tuples these tests were written against.
+fn all_events(
+    env: &soroban_sdk::Env,
+) -> soroban_sdk::Vec<(
+    soroban_sdk::Address,
+    soroban_sdk::Vec<soroban_sdk::Val>,
+    soroban_sdk::Val,
+)> {
+    use soroban_sdk::{xdr, Address, TryFromVal, Val, Vec};
+    let mut out = Vec::new(env);
+    for event in env.events().all().events() {
+        let xdr::ContractEventBody::V0(body) = &event.body;
+        let contract = event.contract_id.clone().expect("contract event");
+        let address = Address::try_from_val(env, &xdr::ScAddress::Contract(contract)).unwrap();
+        let mut topics = Vec::new(env);
+        for topic in &body.topics {
+            topics.push_back(Val::try_from_val(env, topic).unwrap());
+        }
+        out.push_back((address, topics, Val::try_from_val(env, &body.data).unwrap()));
+    }
+    out
+}
+
+/// First-topic symbols of the events emitted by the latest invocation.
+fn event_names(env: &Env) -> Vec<Symbol> {
+    let mut names = Vec::new(env);
+    for (_, topics, _) in all_events(env) {
+        if let Some(first) = topics.first() {
+            if let Ok(name) = Symbol::try_from_val(env, &first) {
+                names.push_back(name);
+            }
+        }
+    }
+    names
 }

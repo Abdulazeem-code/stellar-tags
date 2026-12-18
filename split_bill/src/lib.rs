@@ -1,4 +1,8 @@
 #![no_std]
+// soroban-sdk 23+ deprecates `Events::publish` in favour of `#[contractevent]`.
+// The events are kept as-is so their on-chain topics and data stay identical
+// for the Horizon listener and the indexers that already decode them.
+#![allow(deprecated)]
 
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, symbol_short, token, Address, Env, Map,
@@ -154,7 +158,7 @@ impl SplitBillContract {
         }
 
         let token_client = token::Client::new(&env, &bill.token);
-        token_client.transfer(&participant, &env.current_contract_address(), &share);
+        token_client.transfer(&participant, env.current_contract_address(), &share);
 
         bill.paid.set(participant.clone(), true);
         bill.paid_count += 1;

@@ -1,4 +1,8 @@
 #![no_std]
+// soroban-sdk 23+ deprecates `Events::publish` in favour of `#[contractevent]`.
+// The events are kept as-is so their on-chain topics and data stay identical
+// for the Horizon listener and the indexers that already decode them.
+#![allow(deprecated)]
 //! # PaymentProxy — upgradeable proxy for PaymentRouter with EIP-712 Typed Structured Data Meta-Transactions
 //!
 //! This contract provides a **stable on-chain address** so clients never need
@@ -470,7 +474,7 @@ impl PaymentProxy {
 
     /// Computes the 32-byte SHA-256 hash of a domain separator using deterministic Soroban XDR types.
     pub fn hash_domain_separator(env: Env, domain: DomainSeparator) -> BytesN<32> {
-        env.crypto().sha256(&domain.to_xdr(&env))
+        env.crypto().sha256(&domain.to_xdr(&env)).into()
     }
 
     /// Returns the 32-byte hash of this contract's canonical domain separator.
@@ -481,7 +485,7 @@ impl PaymentProxy {
 
     /// Computes the 32-byte SHA-256 hash of a `PaymentIntent` struct using deterministic Soroban XDR types.
     pub fn hash_payment_intent(env: Env, intent: PaymentIntent) -> BytesN<32> {
-        env.crypto().sha256(&intent.to_xdr(&env))
+        env.crypto().sha256(&intent.to_xdr(&env)).into()
     }
 
     /// Computes the EIP-712 style typed structured data hash for a given domain separator and intent.
@@ -587,7 +591,7 @@ impl PaymentProxy {
     /// Computes the 32-byte network_id from a Stellar network passphrase bytes
     /// (e.g. `b"Test SDF Network ; September 2015"`).
     pub fn network_id_from_passphrase(env: Env, passphrase: Bytes) -> BytesN<32> {
-        env.crypto().sha256(&passphrase)
+        env.crypto().sha256(&passphrase).into()
     }
 
     /// Returns the current meta-transaction nonce for `user`.
@@ -610,7 +614,7 @@ impl PaymentProxy {
         msg.append(&payload.clone().to_xdr(env));
         msg.append(&Bytes::from_slice(env, &signer_pubkey.to_array()));
         let hash = env.crypto().sha256(&msg);
-        Bytes::from(&hash)
+        Bytes::from(&hash.to_bytes())
     }
 
     /// Executes a meta-transaction on behalf of `payload.sender`.
@@ -775,7 +779,7 @@ impl PaymentProxy {
         msg.append(&Bytes::from_slice(env, &domain_hash.to_array()));
         msg.append(&Bytes::from_slice(env, &intent_hash.to_array()));
 
-        env.crypto().sha256(&msg)
+        env.crypto().sha256(&msg).into()
     }
 
     /// Internal verification helper for typed payment intents.
@@ -1041,6 +1045,30 @@ mod tests {
         testutils::{Address as _, Events as _, Ledger as _, LedgerInfo},
         token, vec, Env, IntoVal, TryIntoVal,
     };
+
+    /// soroban-sdk 23+ hands test events back as XDR. Rebuild the
+    /// `(contract, topics, data)` tuples these tests were written against.
+    fn all_events(
+        env: &soroban_sdk::Env,
+    ) -> soroban_sdk::Vec<(
+        soroban_sdk::Address,
+        soroban_sdk::Vec<soroban_sdk::Val>,
+        soroban_sdk::Val,
+    )> {
+        use soroban_sdk::{xdr, Address, TryFromVal, Val, Vec};
+        let mut out = Vec::new(env);
+        for event in env.events().all().events() {
+            let xdr::ContractEventBody::V0(body) = &event.body;
+            let contract = event.contract_id.clone().expect("contract event");
+            let address = Address::try_from_val(env, &xdr::ScAddress::Contract(contract)).unwrap();
+            let mut topics = Vec::new(env);
+            for topic in &body.topics {
+                topics.push_back(Val::try_from_val(env, topic).unwrap());
+            }
+            out.push_back((address, topics, Val::try_from_val(env, &body.data).unwrap()));
+        }
+        out
+    }
 
     #[contract]
     struct MockPaymentLogic;
@@ -1799,7 +1827,7 @@ mod tests {
         let passphrase = Bytes::from_slice(&env, b"Public Global Stellar Network ; September 2015");
         let network_id = PaymentProxy::network_id_from_passphrase(env.clone(), passphrase.clone());
 
-        let expected_hash = env.crypto().sha256(&passphrase);
+        let expected_hash = env.crypto().sha256(&passphrase).to_bytes();
         assert_eq!(network_id, expected_hash);
     }
 
@@ -1861,6 +1889,9 @@ mod tests {
         let calls = soroban_sdk::vec![&env, call0.clone(), call1, call2, call3, call4];
 
         let results = client.execute_batch_tolerant(&calls);
+        // soroban-sdk 22+ only keeps the latest invocation's events, so capture
+        // them before the read-only calls below.
+        let all_events = all_events(&env);
 
         // Acceptance Criterion 1: Processes each and records boolean success in returned vector
         assert_eq!(
@@ -1897,7 +1928,6 @@ mod tests {
         );
 
         // Acceptance Criterion 2: Failing transactions emit meta_tx_failed event with error code
-        let all_events = env.events().all();
 
         // Check meta_tx_failed event for Tx 1 (InvalidSignature = 7)
         let tx1_failed_event_found = all_events.iter().any(|(_, topics, data)| {
@@ -1988,13 +2018,15 @@ mod tests {
 
         let calls = soroban_sdk::vec![&env, call0, call1, call2];
         let results = client.execute_batch_tolerant(&calls);
+        // soroban-sdk 22+ only keeps the latest invocation's events, so capture
+        // them before the read-only calls below.
+        let all_events = all_events(&env);
 
         assert_eq!(results, soroban_sdk::vec![&env, true, false, true]);
         assert_eq!(client.get_nonce(&user0), 1);
         assert_eq!(client.get_nonce(&user1), 0);
         assert_eq!(client.get_nonce(&user2), 1);
 
-        let all_events = env.events().all();
         let invalid_nonce_event = all_events.iter().any(|(_, topics, data)| {
             if topics.len() < 2 {
                 return false;
@@ -2152,7 +2184,7 @@ mod tests {
         msg.append(&proxy_id.clone().to_xdr(env));
         msg.append(&payload.clone().to_xdr(env));
         msg.append(&Bytes::from_slice(env, &pubkey.to_array()));
-        Bytes::from(&env.crypto().sha256(&msg))
+        Bytes::from(&env.crypto().sha256(&msg).to_bytes())
     }
 
     fn sign_meta_payload(

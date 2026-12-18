@@ -7,8 +7,8 @@ The `tag_registry` Soroban contract provides on-chain tag ownership, resolution,
 From the repository root:
 
 ```sh
-rustup target add wasm32-unknown-unknown
-cargo build -p tag_registry --target wasm32-unknown-unknown --release
+rustup target add wasm32v1-none
+cargo build -p tag_registry --target wasm32v1-none --release
 ```
 
 ## Deploy to Stellar testnet
@@ -16,7 +16,7 @@ cargo build -p tag_registry --target wasm32-unknown-unknown --release
 Install the Stellar CLI and configure a funded testnet identity named `alice` (for example, generate it with `stellar keys generate alice --network testnet` and fund it using the testnet Friendbot). From the repository root:
 
 ```sh
-stellar contract deploy --wasm target/wasm32-unknown-unknown/release/tag_registry.wasm --source-account alice --network testnet
+stellar contract deploy --wasm target/wasm32v1-none/release/tag_registry.wasm --source-account alice --network testnet
 ```
 
 Save the returned contract ID, then initialize the registry. The period values are ledger counts; with a five-second ledger, these examples provide roughly 30 days of registration and 7 days of grace:

@@ -1,4 +1,8 @@
 #![no_std]
+// soroban-sdk 23+ deprecates `Events::publish` in favour of `#[contractevent]`.
+// The events are kept as-is so their on-chain topics and data stay identical
+// for the Horizon listener and the indexers that already decode them.
+#![allow(deprecated)]
 pub mod access;
 mod archival;
 pub mod dead_mans_switch;
@@ -436,7 +440,7 @@ impl PaymentRouter {
         payload.append(&nonce.to_xdr(env));
         payload.append(&deadline.to_xdr(env));
         let hash = env.crypto().sha256(&payload);
-        Bytes::from(&hash)
+        Bytes::from(&hash.to_bytes())
     }
 
     /// Builds the domain-separated message for a signed maker quote.
@@ -454,7 +458,7 @@ impl PaymentRouter {
         payload.append(&quote.clone().to_xdr(env));
         payload.append(&Bytes::from_slice(env, &maker_pubkey.to_array()));
         let hash = env.crypto().sha256(&payload);
-        Bytes::from(&hash)
+        Bytes::from(&hash.to_bytes())
     }
 
     /// Core payment logic shared by `route_payment` and `route_payments`.
@@ -530,7 +534,7 @@ impl PaymentRouter {
                     );
                     if let Ok(Ok(())) = token_client.try_transfer(
                         sender,
-                        &env.current_contract_address(),
+                        env.current_contract_address(),
                         &remainder,
                     ) {
                         Self::credit_refund_balance(env, sender, token_address, remainder);
@@ -2789,7 +2793,7 @@ impl PaymentRouter {
         if quote.token_in == quote.token_out
             || quote.amount_in <= 0
             || quote.amount_out <= 0
-            || quote.quote_id.len() == 0
+            || quote.quote_id.is_empty()
         {
             return Err(Error::InvalidSwapParams);
         }

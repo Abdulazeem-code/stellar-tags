@@ -176,7 +176,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -198,7 +198,7 @@ jobs:
         run: |
           for crate in payment_router payment_proxy twap_oracle yield_escrow split_bill; do
             echo "::group::$crate"
-            (cd "$crate" && cargo build --target wasm32-unknown-unknown --release)
+            (cd "$crate" && cargo build --target wasm32v1-none --release)
             echo "::endgroup::"
           done
 
@@ -210,7 +210,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
 
       - uses: Swatinem/rust-cache@v2
         with:

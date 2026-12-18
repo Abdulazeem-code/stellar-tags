@@ -13,7 +13,7 @@
 # Prerequisites:
 #   - docker compose --profile integration up -d stellar-standalone
 #   - soroban CLI installed
-#   - rustup target add wasm32-unknown-unknown
+#   - rustup target add wasm32v1-none
 #
 # Usage:
 #   ./tests/integration/run.sh
@@ -59,8 +59,8 @@ echo "  Horizon is up."
 
 echo "==> Building contract wasm ..."
 cd "${CONTRACT_DIR}"
-cargo build --release --target wasm32-unknown-unknown
-WASM_PATH="${CONTRACT_DIR}/target/wasm32-unknown-unknown/release/payment_router.wasm"
+cargo build --release --target wasm32v1-none
+WASM_PATH="${CONTRACT_DIR}/target/wasm32v1-none/release/payment_router.wasm"
 [ -f "${WASM_PATH}" ] || { echo "ERROR: wasm not found" >&2; exit 1; }
 
 echo "==> Deploying contract ..."
