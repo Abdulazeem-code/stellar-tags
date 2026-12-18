@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8"><title>Order {{ order.id }}</title></head>
+  <body>
+    <h1>Order {{ order.id }}</h1>
+    <p>Shop tag: {{ shop_tag }}</p>
+    <p>Amount: {{ order.amount }} XLM</p>
+    <p>Memo: <code>{{ order.memo }}</code></p>
+    <p>Status: <strong id="status">{{ order.status }}</strong></p>
+    <p><a id="payment-link" href="{{ sep7 }}">Open Stellar wallet</a></p>
+    <img src="/orders/{{ order.id }}/qr.png" alt="SEP-7 payment QR">
+    <script>
+      const orderId = {{ order.id|tojson }};
+      async function poll() {
+        const response = await fetch(`/api/orders/${orderId}`);
+        if (!response.ok) return;
+        const order = await response.json();
+        document.getElementById("status").textContent = order.status;
+      }
+      setInterval(poll, 2000);
+    </script>
+  </body>
+</html>
