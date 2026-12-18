@@ -1,0 +1,26 @@
+name: Rust federation SDK
+
+on:
+  push:
+    paths:
+      - "sdks/rust-federation/**"
+      - ".github/workflows/sdk-rust-federation.yml"
+  pull_request:
+    paths:
+      - "sdks/rust-federation/**"
+      - ".github/workflows/sdk-rust-federation.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/rust-federation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
