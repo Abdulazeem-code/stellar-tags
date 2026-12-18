@@ -1,0 +1,31 @@
+name: 'Read PR Bounty Info'
+description: 'Read bounty amount, asset, and payee Stellar Tag from a pull request event payload.'
+author: 'Stellar Tags'
+
+inputs:
+  mapping-file:
+    description: 'Optional path to a JSON file mapping GitHub logins to Stellar Tags.'
+    required: false
+    default: '.github/stellar-tags.json'
+  default-asset:
+    description: 'Default asset code when no bounty-asset:<CODE> label is present.'
+    required: false
+    default: 'XLM'
+  event-path:
+    description: 'Optional path to the GitHub event payload JSON file (defaults to GITHUB_EVENT_PATH).'
+    required: false
+    default: ''
+
+outputs:
+  amount:
+    description: 'Bounty amount parsed from a bounty:<amount> label (empty if not found or invalid).'
+  asset:
+    description: 'Asset code parsed from bounty-asset:<CODE> label or default-asset (empty if not found or invalid).'
+  tag:
+    description: 'Payee Stellar Tag from the PR body or mapping file fallback (empty if not found or invalid).'
+  found:
+    description: 'Boolean ("true" or "false") indicating whether a valid bounty amount, asset, and payee tag were found.'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

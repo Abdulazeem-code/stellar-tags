@@ -1,0 +1,37 @@
+name: GitHub Action - Read PR Bounty Info
+
+on:
+  push:
+    paths:
+      - "github-actions/bounty-info/**"
+      - ".github/workflows/action-bounty-info.yml"
+  pull_request:
+    paths:
+      - "github-actions/bounty-info/**"
+      - ".github/workflows/action-bounty-info.yml"
+
+jobs:
+  test-and-verify-bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: github-actions/bounty-info
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Rebuild bundle and verify dist/ is up to date
+        run: |
+          npm run build
+          git diff --exit-code dist/
