@@ -37,6 +37,16 @@ jobs:
       - name: Build contract to WASM
         run: cargo build --target wasm32v1-none --release
 
+      # payment_router is a workspace member, so cargo writes to the root
+      # target/ directory. The raw build is over the network's 128 KiB
+      # contract-size limit; the optimized one is what gets deployed.
+      - name: Optimize WASM and check its size
+        run: |
+          stellar contract optimize --wasm ../target/wasm32v1-none/release/payment_router.wasm
+          size=$(stat -c%s ../target/wasm32v1-none/release/payment_router.optimized.wasm)
+          echo "payment_router.optimized.wasm: $size bytes (limit 131072)"
+          test "$size" -le 131072
+
       - name: Deploy to Testnet
         run: |
           # Generate deployer keypair
@@ -47,7 +57,7 @@ jobs:
           
           # Deploy contract
           CONTRACT_ID=$(stellar contract deploy \
-            --wasm target/wasm32v1-none/release/payment_router.wasm \
+            --wasm ../target/wasm32v1-none/release/payment_router.optimized.wasm \
             --source deployer \
             --network testnet)
           
