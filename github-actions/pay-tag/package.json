@@ -1,0 +1,22 @@
+{
+  "name": "@stellar-tags/action-pay-tag",
+  "version": "1.0.0",
+  "description": "GitHub Action to send a Stellar payment (testnet by default) to a Stellar Tag or address",
+  "private": true,
+  "license": "MIT",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "ncc build src/index.js -o dist --license licenses.txt",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "@stellar/stellar-sdk": "^13.1.0"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "^0.38.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

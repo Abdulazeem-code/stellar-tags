@@ -1,0 +1,49 @@
+name: 'Pay Stellar Tag'
+description: 'Send a Stellar payment (testnet by default) to a Stellar Tag or G... address.'
+author: 'Stellar Tags'
+
+inputs:
+  to:
+    description: 'Recipient Stellar Tag (e.g. alice*stellar-tags.onrender.com) or Stellar public key (G...).'
+    required: true
+  amount:
+    description: 'Payment amount as a positive decimal string (e.g. "10" or "25.5").'
+    required: true
+  asset:
+    description: 'Asset to send: "XLM" (native) or "CODE:ISSUER" for an issued asset.'
+    required: false
+    default: 'XLM'
+  memo:
+    description: 'Optional text memo (max 28 UTF-8 bytes). Overrides any memo returned by federation.'
+    required: false
+    default: ''
+  network:
+    description: 'Stellar network to submit to: "testnet" or "public".'
+    required: false
+    default: 'testnet'
+  confirm-mainnet:
+    description: 'Must be set to "true" when network is "public" to guard against accidental mainnet payouts.'
+    required: false
+    default: 'false'
+  secret-env:
+    description: 'Name of the environment variable containing the sender Stellar secret key (S...).'
+    required: false
+    default: 'PAYOUT_SECRET'
+  api-base-url:
+    description: 'Base URL of the Stellar Tags API for resolving tags.'
+    required: false
+    default: 'https://stellar-tags.onrender.com'
+  horizon-url:
+    description: 'Optional custom Horizon server URL (defaults to the standard URL for the selected network).'
+    required: false
+    default: ''
+
+outputs:
+  transaction-hash:
+    description: 'Hash of the submitted Stellar transaction.'
+  destination:
+    description: 'Resolved Stellar public key (G...) that received the payment.'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
