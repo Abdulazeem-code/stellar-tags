@@ -1,4 +1,21 @@
-const core = require("@actions/core");
+const fs = require("fs");
+
+function getInput(name, required = false) {
+  const key = "INPUT_" + name.replace(/ /g, "_").toUpperCase();
+  const val = (process.env[key] || "").trim();
+  if (required && !val) throw new Error(`Input required and not supplied: ${name}`);
+  return val;
+}
+
+function setOutput(name, value) {
+  const outFile = process.env.GITHUB_OUTPUT;
+  const strVal = value == null ? "" : String(value);
+  if (outFile) {
+    fs.appendFileSync(outFile, `${name}=${strVal}\n`);
+  } else {
+    console.log(`::set-output name=${name}::${strVal}`);
+  }
+}
 
 async function resolveTag({ tag, apiBaseUrl, fetchImpl = fetch }) {
   if (!tag || !tag.trim()) {
@@ -37,14 +54,15 @@ async function resolveTag({ tag, apiBaseUrl, fetchImpl = fetch }) {
 
 async function run() {
   try {
-    const tag = core.getInput("tag", { required: true });
-    const apiBaseUrl = core.getInput("api-base-url") || "https://stellar-tags.onrender.com";
+    const tag = getInput("tag", true);
+    const apiBaseUrl = getInput("api-base-url") || "https://stellar-tags.onrender.com";
     const result = await resolveTag({ tag, apiBaseUrl });
-    core.setOutput("account-id", result.accountId);
-    core.setOutput("memo", result.memo);
-    core.setOutput("memo-type", result.memoType);
+    setOutput("account-id", result.accountId);
+    setOutput("memo", result.memo);
+    setOutput("memo-type", result.memoType);
   } catch (err) {
-    core.setFailed(err.message);
+    console.error(`::error::${err.message}`);
+    process.exitCode = 1;
   }
 }
 
