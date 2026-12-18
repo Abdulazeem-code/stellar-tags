@@ -1,0 +1,21 @@
+{
+  "name": "@stellar-tags/action-resolve-tag",
+  "version": "1.0.0",
+  "description": "GitHub Action to resolve a Stellar Tag to a Stellar account ID and optional memo",
+  "private": true,
+  "license": "MIT",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "ncc build src/index.js -o dist --license licenses.txt",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "^0.38.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
