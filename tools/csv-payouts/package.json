@@ -1,0 +1,19 @@
+{
+  "name": "csv-payouts",
+  "version": "1.0.0",
+  "description": "Resolve Stellar tags and batch CSV payouts",
+  "type": "module",
+  "bin": {
+    "csv-payouts": "./bin/csv-payouts.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node ./bin/csv-payouts.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.3.0"
+  }
+}
