@@ -1,0 +1,19 @@
+{
+  "name": "stellar-toml-validator",
+  "version": "1.0.0",
+  "description": "CLI validator for Stellar SEP-1 stellar.toml files",
+  "type": "module",
+  "bin": {
+    "stellar-toml-validate": "./bin/stellar-toml-validate.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node ./bin/stellar-toml-validate.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "smol-toml": "^1.3.1"
+  }
+}
