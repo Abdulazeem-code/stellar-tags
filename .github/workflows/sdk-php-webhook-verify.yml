@@ -1,0 +1,27 @@
+name: PHP webhook verifier SDK
+
+on:
+  push:
+    paths:
+      - "sdks/php-webhook-verify/**"
+      - ".github/workflows/sdk-php-webhook-verify.yml"
+  pull_request:
+    paths:
+      - "sdks/php-webhook-verify/**"
+      - ".github/workflows/sdk-php-webhook-verify.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/php-webhook-verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer test
+      - run: composer analyse
