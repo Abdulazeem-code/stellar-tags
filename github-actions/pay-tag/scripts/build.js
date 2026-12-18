@@ -9,7 +9,17 @@ const nccCli = require.resolve('@vercel/ncc/dist/ncc/cli.js', { paths: [rootDir]
 
 execFileSync(
   process.execPath,
-  [nccCli, 'build', 'src/index.js', '-o', 'dist', '--license', 'licenses.txt'],
+  [
+    nccCli,
+    'build',
+    'src/index.js',
+    '-o',
+    'dist',
+    '--license',
+    'licenses.txt',
+    '-e',
+    'supports-color',
+  ],
   { cwd: rootDir, stdio: 'inherit' }
 );
 
