@@ -310,7 +310,7 @@ function run({ coreImpl = core, env = process.env, fsImpl = fs } = {}) {
       payload = JSON.parse(raw);
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
-      throw new Error(`Failed to read GitHub event payload at "${eventPath}": ${reason}`);
+      throw new Error(`Failed to read GitHub event payload at "${eventPath}": ${reason}`, { cause: err });
     }
 
     const result = extractBountyInfo({

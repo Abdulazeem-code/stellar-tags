@@ -93,7 +93,7 @@ async function resolveTag({ tag, apiBaseUrl = DEFAULT_API_BASE_URL, fetchImpl = 
     });
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
-    throw new Error(`Network error while resolving Stellar Tag "${trimmedTag}": ${reason}`);
+    throw new Error(`Network error while resolving Stellar Tag "${trimmedTag}": ${reason}`, { cause: err });
   }
 
   let body = null;

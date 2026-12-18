@@ -6,7 +6,7 @@
   "license": "MIT",
   "main": "dist/index.js",
   "scripts": {
-    "build": "ncc build src/index.js -o dist --license licenses.txt",
+    "build": "node scripts/build.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

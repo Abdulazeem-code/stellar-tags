@@ -206,7 +206,7 @@ async function resolveRecipient({ to, apiBaseUrl = DEFAULT_API_BASE_URL, fetchIm
     });
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
-    throw new Error(`Network error while resolving Stellar Tag "${trimmed}": ${reason}`);
+    throw new Error(`Network error while resolving Stellar Tag "${trimmed}": ${reason}`, { cause: err });
   }
 
   let body = null;
@@ -365,11 +365,14 @@ async function payTag({
 
   const server = serverFactory(resolvedHorizonUrl);
   let sourceAccount;
+  let loadAccountError = '';
   try {
     sourceAccount = await server.loadAccount(sourceKeypair.publicKey());
   } catch (err) {
-    const reason = redactSecret(err instanceof Error ? err.message : String(err), trimmedSecret);
-    throw new Error(`Failed to load source account from Horizon (${normalizedNetwork}): ${reason}`);
+    loadAccountError = redactSecret(err instanceof Error ? err.message : String(err), trimmedSecret);
+  }
+  if (loadAccountError) {
+    throw new Error(`Failed to load source account from Horizon (${normalizedNetwork}): ${loadAccountError}`);
   }
 
   let fee = String(BASE_FEE);
@@ -403,11 +406,14 @@ async function payTag({
   transaction.sign(sourceKeypair);
 
   let submission;
+  let submitError = '';
   try {
     submission = await server.submitTransaction(transaction);
   } catch (err) {
-    const reason = redactSecret(err instanceof Error ? err.message : String(err), trimmedSecret);
-    throw new Error(`Failed to submit payment transaction (${normalizedNetwork}): ${reason}`);
+    submitError = redactSecret(err instanceof Error ? err.message : String(err), trimmedSecret);
+  }
+  if (submitError) {
+    throw new Error(`Failed to submit payment transaction (${normalizedNetwork}): ${submitError}`);
   }
 
   const transactionHash = submission && typeof submission.hash === 'string' ? submission.hash : '';
