@@ -1,0 +1,24 @@
+name: Tag Registry Indexer
+
+on:
+  pull_request:
+    paths:
+      - "indexers/tag-registry/**"
+  push:
+    paths:
+      - "indexers/tag-registry/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: indexers/tag-registry/package-lock.json
+      - run: npm ci
+        working-directory: indexers/tag-registry
+      - run: npm test
+        working-directory: indexers/tag-registry
