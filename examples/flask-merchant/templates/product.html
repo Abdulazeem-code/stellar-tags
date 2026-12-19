@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8"><title>Stellar merchant shop</title></head>
+  <body>
+    <h1>Flask merchant shop</h1>
+    <p>Shop tag: <strong>{{ shop_tag }}</strong></p>
+    <p>Amount: {{ amount }} XLM</p>
+    <form action="/checkout" method="post">
+      <button type="submit">Checkout</button>
+    </form>
+  </body>
+</html>
