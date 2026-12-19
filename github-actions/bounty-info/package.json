@@ -1,0 +1,21 @@
+{
+  "name": "@stellar-tags/action-bounty-info",
+  "version": "1.0.0",
+  "description": "GitHub Action to read bounty amount, asset, and payee Stellar Tag from a pull request",
+  "private": true,
+  "license": "MIT",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "^0.38.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

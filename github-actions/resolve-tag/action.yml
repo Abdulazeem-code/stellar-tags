@@ -1,0 +1,24 @@
+name: 'Resolve Stellar Tag'
+description: 'Resolve a Stellar Tag (SEP-0002) to a Stellar account ID and optional memo.'
+author: 'Stellar Tags'
+
+inputs:
+  tag:
+    description: 'Stellar Tag to resolve (e.g., alice*stellar-tags.onrender.com).'
+    required: true
+  api-base-url:
+    description: 'Base URL of the Stellar Tags API (defaults to the public testnet deployment).'
+    required: false
+    default: 'https://stellar-tags.onrender.com'
+
+outputs:
+  account-id:
+    description: 'Resolved Stellar public key (G... account ID).'
+  memo:
+    description: 'Optional memo returned by the federation server (empty if none).'
+  memo-type:
+    description: 'Optional memo type returned by the federation server (text, id, or hash; empty if none).'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
