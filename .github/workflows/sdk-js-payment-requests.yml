@@ -1,0 +1,26 @@
+name: JS SDK payment requests
+
+on:
+  push:
+    paths:
+      - "packages/payment-requests/**"
+      - ".github/workflows/sdk-js-payment-requests.yml"
+  pull_request:
+    paths:
+      - "packages/payment-requests/**"
+      - ".github/workflows/sdk-js-payment-requests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/payment-requests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm test
