@@ -1,0 +1,27 @@
+name: PHP client SDK
+
+on:
+  push:
+    paths:
+      - "sdks/php-client/**"
+      - ".github/workflows/sdk-php-client.yml"
+  pull_request:
+    paths:
+      - "sdks/php-client/**"
+      - ".github/workflows/sdk-php-client.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/php-client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer test
+      - run: composer analyse

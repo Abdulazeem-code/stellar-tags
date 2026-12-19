@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "stellar-tags-federation"
+version = "0.1.0"
+edition = "2021"
+description = "Async Rust federation and lookup client for Stellar Tags (SEP-0001 / SEP-0002)"
+license = "MIT"
+repository = "https://github.com/Abdulazeem-code/stellar-tags"
+keywords = ["stellar", "federation", "sep-0002", "stellar-tags"]
+categories = ["api-bindings", "asynchronous"]
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+toml = "0.8"
+url = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+wiremock = "0.6"

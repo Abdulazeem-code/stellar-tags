@@ -1,0 +1,38 @@
+name: Go payment requests SDK
+
+on:
+  push:
+    paths:
+      - "sdks/go-payment-requests/**"
+      - ".github/workflows/sdk-go-payment-requests.yml"
+  pull_request:
+    paths:
+      - "sdks/go-payment-requests/**"
+      - ".github/workflows/sdk-go-payment-requests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache-dependency-path: sdks/go-payment-requests/keypairsigner/go.sum
+
+      - name: Install staticcheck
+        run: go install honnef.co/go/tools/cmd/staticcheck@latest
+
+      - name: Test, vet, and staticcheck (core)
+        working-directory: sdks/go-payment-requests
+        run: |
+          go test -v -race ./...
+          go vet ./...
+          staticcheck ./...
+
+      - name: Test, vet, and staticcheck (keypairsigner)
+        working-directory: sdks/go-payment-requests/keypairsigner
+        run: |
+          go test -v -race ./...
+          go vet ./...
+          staticcheck ./...
