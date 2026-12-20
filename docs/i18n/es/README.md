@@ -33,16 +33,16 @@ un nombre de usuario corto, una **etiqueta**, y reciba pagos en ella. Internamen
 
 | | |
 | --- | --- |
-| 🏷️ **Etiquetas de usuario** | Reclama `name*domain`, conserva hasta 5 alias por dirección y resuelve en ambos sentidos mediante la federación SEP-0002. |
-| ⚡ **Enrutamiento on-chain** | `route_payment`, pagos por lotes, pagos divididos e intercambios de varios saltos en un contrato Soroban. |
-| 🔁 **Intercambio de tokens** | Paga con un activo y entrega otro, con límites de deslizamiento y adaptadores DEX. |
-| ↩️ **Reembolsos seguros** | Los pagos no entregables pasan a un saldo de reembolso que el remitente puede reclamar más tarde, en lugar de cancelar la transacción. |
-| 🔐 **Administración reforzada** | Control de acceso basado en roles, acciones con bloqueo temporal, actualizaciones multifirma M-de-N, congelación de emergencia y un interruptor automático. |
-| 🗳️ **Gobernanza de tarifas** | Propuestas y votos ponderados por tokens para cambiar las tarifas. |
-| 🔔 **Webhooks de comerciantes** | Entregas firmadas con HMAC, reintentos con retroceso y una cola de mensajes fallidos con repetición. |
-| 📡 **Estado en vivo** | Flujo Server-Sent Events para actualizaciones del estado de pagos. |
-| 📊 **Observabilidad** | Métricas Prometheus, panel Grafana, registros estructurados, auditoría y analítica CQRS sobre TimescaleDB. |
-| 🕶️ **Investigación** | Pagos privados con conocimiento cero (Groth16 / BLS12-381), préstamos flash, depósito de rendimiento y oráculo TWAP. |
+| **Etiquetas de usuario** | Reclama `name*domain`, conserva hasta 5 alias por dirección y resuelve en ambos sentidos mediante la federación SEP-0002. |
+| **Enrutamiento on-chain** | `route_payment`, pagos por lotes, pagos divididos e intercambios de varios saltos en un contrato Soroban. |
+| **Intercambio de tokens** | Paga con un activo y entrega otro, con límites de deslizamiento y adaptadores DEX. |
+| **Reembolsos seguros** | Los pagos no entregables pasan a un saldo de reembolso que el remitente puede reclamar más tarde, en lugar de cancelar la transacción. |
+| **Administración reforzada** | Control de acceso basado en roles, acciones con bloqueo temporal, actualizaciones multifirma M-de-N, congelación de emergencia y un interruptor automático. |
+| **Gobernanza de tarifas** | Propuestas y votos ponderados por tokens para cambiar las tarifas. |
+| **Webhooks de comerciantes** | Entregas firmadas con HMAC, reintentos con retroceso y una cola de mensajes fallidos con repetición. |
+| **Estado en vivo** | Flujo Server-Sent Events para actualizaciones del estado de pagos. |
+| **Observabilidad** | Métricas Prometheus, panel Grafana, registros estructurados, auditoría y analítica CQRS sobre TimescaleDB. |
+| **Investigación** | Pagos privados con conocimiento cero (Groth16 / BLS12-381), préstamos flash, depósito de rendimiento y oráculo TWAP. |
 
 ## Arquitectura
 
@@ -178,7 +178,7 @@ La CI ejecuta lint, la compilación del frontend, pruebas unitarias y de integra
   despliega y escribe el nuevo ID del contrato en ambos archivos `.env`. Las actualizaciones necesitan un grupo de
   firmantes M-de-N; consulta [Contratos inteligentes](../../../docs/smart-contracts.md#multisig-contract-upgrades).
 
-> ⚠️ Stellar Tags no ha sido auditado. La configuración ZK en `zk_payment/` es solo para pruebas.
+> Stellar Tags no ha sido auditado. La configuración ZK en `zk_payment/` es solo para pruebas.
 > No la uses con fondos reales.
 
 ## Contribuir

@@ -34,16 +34,16 @@ paiement complète :
 
 | | |
 | --- | --- |
-| 🏷️ **Tags de nom d’utilisateur** | Réservez `name*domain`, conservez jusqu’à 5 alias par adresse et résolvez dans les deux sens via la fédération SEP-0002. |
-| ⚡ **Routage on-chain** | `route_payment`, paiements groupés, paiements fractionnés et échanges multi-sauts dans un contrat Soroban. |
-| 🔁 **Échanges de jetons** | Payez dans un actif, livrez un autre, avec limites de slippage et adaptateurs DEX. |
-| ↩️ **Remboursements sécurisés** | Les paiements non livrables vont dans un solde de remboursement que l’expéditeur peut réclamer plus tard, au lieu d’annuler la transaction. |
-| 🔐 **Administration renforcée** | Contrôle d’accès basé sur les rôles, actions à délai, mises à niveau multisignature M-de-N, gel d’urgence, interrupteur de mort certaine. |
-| 🗳️ **Gouvernance des frais** | Propositions et votes pondérés par les jetons pour modifier les frais. |
-| 🔔 **Webhooks marchands** | Livraisons signées HMAC, nouvelles tentatives avec backoff et file d’attente DLQ avec rejouabilité. |
-| 📡 **Statut en direct** | Flux Server-Sent Events pour les mises à jour de statut des paiements. |
-| 📊 **Observabilité** | Métriques Prometheus, tableau de bord Grafana, journaux structurés, journaux d’audit, analyses CQRS sur TimescaleDB. |
-| 🕶️ **Recherche** | Paiements privés à connaissance nulle (Groth16 / BLS12-381), flash loans, séquestre de rendement, oracle TWAP. |
+| **Tags de nom d’utilisateur** | Réservez `name*domain`, conservez jusqu’à 5 alias par adresse et résolvez dans les deux sens via la fédération SEP-0002. |
+| **Routage on-chain** | `route_payment`, paiements groupés, paiements fractionnés et échanges multi-sauts dans un contrat Soroban. |
+| **Échanges de jetons** | Payez dans un actif, livrez un autre, avec limites de slippage et adaptateurs DEX. |
+| **Remboursements sécurisés** | Les paiements non livrables vont dans un solde de remboursement que l’expéditeur peut réclamer plus tard, au lieu d’annuler la transaction. |
+| **Administration renforcée** | Contrôle d’accès basé sur les rôles, actions à délai, mises à niveau multisignature M-de-N, gel d’urgence, interrupteur de mort certaine. |
+| **Gouvernance des frais** | Propositions et votes pondérés par les jetons pour modifier les frais. |
+| **Webhooks marchands** | Livraisons signées HMAC, nouvelles tentatives avec backoff et file d’attente DLQ avec rejouabilité. |
+| **Statut en direct** | Flux Server-Sent Events pour les mises à jour de statut des paiements. |
+| **Observabilité** | Métriques Prometheus, tableau de bord Grafana, journaux structurés, journaux d’audit, analyses CQRS sur TimescaleDB. |
+| **Recherche** | Paiements privés à connaissance nulle (Groth16 / BLS12-381), flash loans, séquestre de rendement, oracle TWAP. |
 
 ## Architecture
 
@@ -179,7 +179,7 @@ La CI exécute le lint, la compilation du frontend, les tests unitaires et d’i
   déploie et écrit le nouvel identifiant de contrat dans les deux fichiers `.env`. Les mises à niveau nécessitent un groupe de
   signataires M-de-N ; voir [Contrats intelligents](../../../docs/smart-contracts.md#multisig-contract-upgrades).
 
-> ⚠️ Stellar Tags n’a pas été audité. La configuration ZK dans `zk_payment/` est destinée aux tests
+> Stellar Tags n’a pas été audité. La configuration ZK dans `zk_payment/` est destinée aux tests
 > uniquement. Ne l’utilisez pas avec de vrais fonds.
 
 ## Contribuer
