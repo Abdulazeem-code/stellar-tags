@@ -39,4 +39,3 @@ app.command("/stellartag", async ({ ack, respond, command }) => {
 if (process.env.NODE_ENV !== "test") {
   await app.start(process.env.PORT ? Number(process.env.PORT) : 3000);
 }
-
