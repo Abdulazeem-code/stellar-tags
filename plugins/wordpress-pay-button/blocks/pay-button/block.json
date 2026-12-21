@@ -1,0 +1,69 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "stellar-tags/pay-button",
+	"version": "1.0.0",
+	"title": "Stellar Tags Pay Button",
+	"category": "widgets",
+	"icon": "money-alt",
+	"description": "Display a \"Pay me with Stellar Tags\" payment button with an optional server-generated QR code.",
+	"keywords": [ "stellar", "payment", "pay", "tags", "qr", "tip" ],
+	"textdomain": "stellar-tags-pay-button",
+	"editorScript": "stpb-pay-button-editor",
+	"style": "stpb-pay-button",
+	"editorStyle": "stpb-pay-button-editor",
+	"supports": {
+		"html": false,
+		"align": [ "left", "center", "right" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"attributes": {
+		"tag": {
+			"type": "string",
+			"default": ""
+		},
+		"amount": {
+			"type": "string",
+			"default": ""
+		},
+		"asset": {
+			"type": "string",
+			"default": ""
+		},
+		"memo": {
+			"type": "string",
+			"default": ""
+		},
+		"memoType": {
+			"type": "string",
+			"default": ""
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"theme": {
+			"type": "string",
+			"default": ""
+		},
+		"showQr": {
+			"type": "string",
+			"default": ""
+		},
+		"qrSize": {
+			"type": "integer",
+			"default": 0
+		},
+		"newTab": {
+			"type": "string",
+			"default": ""
+		},
+		"dashboardUrl": {
+			"type": "string",
+			"default": ""
+		}
+	}
+}
