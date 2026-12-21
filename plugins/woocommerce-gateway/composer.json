@@ -1,0 +1,14 @@
+{
+  "name": "stellar-tags/woocommerce-gateway",
+  "description": "WooCommerce payment gateway for Stellar Tags",
+  "type": "wordpress-plugin",
+  "require": {
+    "php": ">=7.4"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.6"
+  },
+  "scripts": {
+    "test": "phpunit"
+  }
+}
