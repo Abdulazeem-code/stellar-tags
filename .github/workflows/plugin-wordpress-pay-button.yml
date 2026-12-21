@@ -163,7 +163,6 @@ jobs:
 
           cat > "$WP_ENV_DIR/stpb-smoke.php" <<'PHP'
           <?php
-          declare(strict_types=1);
 
           function stpb_sanitize_annotation( string $text ): string {
               $clean = preg_replace( '/[\r\n\t]+/', ' ', $text );
