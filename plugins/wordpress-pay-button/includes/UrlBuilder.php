@@ -53,7 +53,7 @@ final class UrlBuilder {
 			return null;
 		}
 
-		$parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( $trimmed ) : parse_url( $trimmed );
+		$parts = wp_parse_url( $trimmed );
 		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
 			return null;
 		}

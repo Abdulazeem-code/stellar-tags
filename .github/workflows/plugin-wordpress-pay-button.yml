@@ -165,13 +165,28 @@ jobs:
           <?php
           declare(strict_types=1);
 
+          function stpb_sanitize_annotation( string $text ): string {
+              $clean = preg_replace( '/[\r\n\t]+/', ' ', $text );
+              $clean = is_string( $clean ) ? trim( $clean ) : '';
+              $clean = preg_replace( '/\b(Bearer\s+\S+|gh[pousr]_[A-Za-z0-9_]+|S[A-Z2-7]{55})\b/', '[REDACTED]', $clean );
+              $clean = is_string( $clean ) ? $clean : '';
+              $clean = str_replace( '%', '%25', $clean );
+              if ( strlen( $clean ) > 220 ) {
+                  $clean = substr( $clean, 0, 217 ) . '...';
+              }
+              return $clean;
+          }
+
           function stpb_assert( bool $condition, string $message ): void {
               if ( ! $condition ) {
+                  $safe = stpb_sanitize_annotation( $message );
+                  echo "::error title=WordPress Runtime Smoke Assertion Failed::{$safe}\n";
                   fwrite( STDERR, "SMOKE ASSERTION FAILED: {$message}\n" );
                   exit( 1 );
               }
           }
 
+          try {
           // Ensure unauthenticated visitor context for frontend shortcode/escaping assertions.
           wp_set_current_user( 0 );
 
@@ -268,6 +283,13 @@ jobs:
           stpb_assert( in_array( 'stpb_invalid_dashboard_url', $error_codes, true ), 'Expected stpb_invalid_dashboard_url settings error' );
 
           echo "All WordPress runtime smoke assertions passed.\n";
+          } catch ( \Throwable $e ) {
+              $location = basename( $e->getFile() ) . ':' . $e->getLine();
+              $summary  = stpb_sanitize_annotation( get_class( $e ) . ' in ' . $location . ' - ' . $e->getMessage() );
+              echo "::error title=WordPress Runtime Smoke Exception::{$summary}\n";
+              fwrite( STDERR, "SMOKE EXCEPTION: {$summary}\n" );
+              exit( 1 );
+          }
           PHP
 
           cat > "$WP_ENV_DIR/.wp-env.json" <<EOF
@@ -312,6 +334,7 @@ jobs:
           fi
           echo "Tested WordPress version: ${WP_VERSION}"
           echo "Tested PHP version: ${PHP_VERSION}"
+          echo "::notice title=WordPress Runtime Smoke Test Environment::WordPress ${WP_VERSION} | PHP ${PHP_VERSION}"
           {
             echo "### WordPress Runtime Smoke Test Environment"
             echo "- WordPress core version: \`${WP_VERSION}\`"
@@ -326,17 +349,26 @@ jobs:
           "$WP_ENV_BIN" run cli bash -c 'rm -f /var/www/html/wp-content/debug.log'
 
           # 1. Plugin activation (checks for fatals and early translation notices).
-          "$WP_ENV_BIN" run cli wp plugin activate stellar-tags-pay-button
-          "$WP_ENV_BIN" run cli wp plugin is-active stellar-tags-pay-button
+          if ! "$WP_ENV_BIN" run cli wp plugin activate stellar-tags-pay-button; then
+            echo "::error title=WordPress Plugin Activation Failed::wp plugin activate stellar-tags-pay-button exited non-zero."
+            exit 1
+          fi
+          if ! "$WP_ENV_BIN" run cli wp plugin is-active stellar-tags-pay-button; then
+            echo "::error title=WordPress Plugin Not Active::stellar-tags-pay-button is not active after activation."
+            exit 1
+          fi
 
           # 2. Confirm smoke script mount and verify shortcode, escaping, block, QR, and Settings API.
-          "$WP_ENV_BIN" run cli test -f /var/www/html/stpb-smoke.php
+          if ! "$WP_ENV_BIN" run cli test -f /var/www/html/stpb-smoke.php; then
+            echo "::error title=Smoke Script Mount Missing::/var/www/html/stpb-smoke.php was not mounted in wp-env container."
+            exit 1
+          fi
           "$WP_ENV_BIN" run cli wp eval-file /var/www/html/stpb-smoke.php
 
           # 3. Uninstall behavior (skip deleting mounted plugin directory while running uninstall.php).
           "$WP_ENV_BIN" run cli wp plugin deactivate stellar-tags-pay-button
           "$WP_ENV_BIN" run cli wp plugin uninstall stellar-tags-pay-button --skip-delete
-          "$WP_ENV_BIN" run cli wp eval 'if ( false !== get_option( "stpb_settings", false ) ) { fwrite( STDERR, "stpb_settings option was not removed on uninstall\n" ); exit( 1 ); } echo "Uninstall cleanup verified.\n";'
+          "$WP_ENV_BIN" run cli wp eval 'if ( false !== get_option( "stpb_settings", false ) ) { echo "::error title=WordPress Uninstall Verification Failed::stpb_settings option was not removed on uninstall\n"; fwrite( STDERR, "stpb_settings option was not removed on uninstall\n" ); exit( 1 ); } echo "Uninstall cleanup verified.\n";'
 
       - name: Inspect WordPress debug.log
         if: always() && env.WP_ENV_STARTED == 'true'
@@ -348,10 +380,10 @@ jobs:
               echo "No PHP warnings, notices, or _doing_it_wrong entries logged."
               exit 0
             fi
-            echo "=== WordPress debug.log ==="
-            cat "$LOG"
-            if grep -Eqi "(PHP Fatal error|PHP Parse error|Uncaught Error|Uncaught Exception|stellar-tags-pay-button|StellarTags\\\\PayButton|stpb_|stpb-smoke\.php)" "$LOG"; then
-              echo "::error::Plugin error, fatal error, or plugin-related notice detected in WordPress debug.log."
+            MATCHES="$(grep -Ei "(PHP Fatal error|PHP Parse error|Uncaught Error|Uncaught Exception|stellar-tags-pay-button|StellarTags\\\\PayButton|stpb_|stpb-smoke\.php)" "$LOG" || true)"
+            if [ -n "$MATCHES" ]; then
+              SUMMARY="$(printf "%s\n" "$MATCHES" | head -n 3 | sed -E "s#/var/www/html/##g; s#(Bearer[[:space:]]+[^[:space:]]+|gh[pousr]_[A-Za-z0-9_]+|S[A-Z2-7]{55})#[REDACTED]#g; s/([A-Za-z0-9._%+-]+)@[A-Za-z0-9.-]+/[REDACTED_EMAIL]/g; s/%/%25/g" | tr "\r\n" " " | cut -c1-240)"
+              echo "::error title=WordPress debug.log Plugin Error::${SUMMARY}"
               exit 1
             fi
             echo "::warning::Unrelated environment notices were written to debug.log (none matched plugin or fatal patterns)."
