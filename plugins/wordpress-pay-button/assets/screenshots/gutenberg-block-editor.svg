@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="460" viewBox="0 0 880 460">
+  <rect width="880" height="460" rx="8" fill="#ffffff" stroke="#dcdcde"/>
+  <!-- WP Top Bar -->
+  <rect width="880" height="48" rx="8" fill="#1e1e1e"/>
+  <rect y="36" width="880" height="12" fill="#1e1e1e"/>
+  <text x="20" y="30" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#ffffff">WordPress Block Editor - stellar-tags/pay-button</text>
+  <rect x="780" y="10" width="80" height="28" rx="3" fill="#2271b1"/>
+  <text x="820" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Publish</text>
+
+  <!-- Editor Canvas -->
+  <rect x="0" y="48" width="580" height="412" fill="#ffffff"/>
+  <text x="48" y="96" font-family="Georgia, serif" font-size="24" font-weight="700" fill="#1e1e1e">Support My Work on Stellar</text>
+  <text x="48" y="128" font-family="system-ui, sans-serif" font-size="14" fill="#50575e">Enjoying this article? Send a quick tip using my Stellar Tag below:</text>
+
+  <!-- Selected Block Frame -->
+  <rect x="44" y="152" width="484" height="260" rx="4" fill="#fcfcfb" stroke="#2271b1" stroke-width="2"/>
+  <rect x="44" y="152" width="184" height="24" fill="#2271b1"/>
+  <text x="54" y="168" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Stellar Tags Pay Button</text>
+
+  <!-- ServerSideRender Preview -->
+  <rect x="68" y="196" width="214" height="42" rx="4" fill="#0a0a0a"/>
+  <text x="88" y="222" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#edebe4">Tip me</text>
+  <rect x="184" y="205" width="82" height="24" rx="3" fill="#1b3f8f"/>
+  <text x="198" y="221" font-family="ui-monospace, monospace" font-size="12" fill="#edebe4">10 XLM</text>
+
+  <rect x="316" y="194" width="188" height="202" rx="4" fill="#ffffff" stroke="#dcdad3"/>
+  <svg x="330" y="204" width="160" height="160" viewBox="0 0 160 160">
+    <rect x="0" y="0" width="160" height="160" fill="#ffffff"/><g transform="scale(4.324)"><g transform="translate(2,2)"><path fill-rule="evenodd" d="M9 0L9 1L10 1L10 2L12 2L12 3L11 3L11 5L10 5L10 4L9 4L9 2L8 2L8 8L9 8L9 9L7 9L7 8L2 8L2 10L1 10L1 8L0 8L0 10L1 10L1 11L0 11L0 19L1 19L1 20L0 20L0 25L1 25L1 22L2 22L2 24L4 24L4 25L5 25L5 24L4 24L4 23L5 23L5 22L6 22L6 23L7 23L7 24L6 24L6 25L7 25L7 24L8 24L8 22L9 22L9 20L8 20L8 21L7 21L7 20L6 20L6 19L7 19L7 18L6 18L6 17L8 17L8 19L11 19L11 21L10 21L10 24L11 24L11 25L8 25L8 26L11 26L11 27L10 27L10 28L9 28L9 27L8 27L8 31L9 31L9 29L10 29L10 28L11 28L11 29L12 29L12 30L11 30L11 31L10 31L10 32L13 32L13 33L14 33L14 32L15 32L15 33L16 33L16 31L18 31L18 30L19 30L19 29L18 29L18 30L16 30L16 29L17 29L17 28L21 28L21 26L22 26L22 27L24 27L24 29L23 29L23 28L22 28L22 29L20 29L20 31L19 31L19 32L17 32L17 33L19 33L19 32L20 32L20 33L23 33L23 32L24 32L24 33L25 33L25 32L26 32L26 33L27 33L27 32L26 32L26 31L28 31L28 32L29 32L29 33L32 33L32 32L33 32L33 31L31 31L31 32L29 32L29 31L30 31L30 30L32 30L32 28L33 28L33 27L30 27L30 26L31 26L31 23L32 23L32 25L33 25L33 23L32 23L32 22L31 22L31 21L32 21L32 20L33 20L33 19L30 19L30 18L31 18L31 16L33 16L33 15L30 15L30 14L33 14L33 13L31 13L31 12L30 12L30 13L29 13L29 14L28 14L28 13L27 13L27 12L28 12L28 11L29 11L29 10L31 10L31 11L32 11L32 12L33 12L33 9L31 9L31 8L26 8L26 10L24 10L24 11L23 11L23 10L22 10L22 9L23 9L23 8L24 8L24 7L25 7L25 4L24 4L24 7L23 7L23 3L24 3L24 2L25 2L25 1L22 1L22 0L21 0L21 1L20 1L20 0L19 0L19 1L18 1L18 5L17 5L17 4L16 4L16 3L15 3L15 2L14 2L14 3L15 3L15 4L14 4L14 5L13 5L13 6L12 6L12 4L13 4L13 2L12 2L12 0L11 0L11 1L10 1L10 0ZM16 0L16 1L17 1L17 0ZM19 1L19 2L20 2L20 1ZM21 1L21 3L19 3L19 7L20 7L20 8L18 8L18 9L20 9L20 8L23 8L23 7L22 7L22 5L21 5L21 3L23 3L23 2L22 2L22 1ZM9 5L9 8L11 8L11 10L10 10L10 9L9 9L9 10L10 10L10 11L11 11L11 12L12 12L12 13L10 13L10 14L9 14L9 13L8 13L8 14L7 14L7 13L6 13L6 14L4 14L4 13L3 13L3 12L2 12L2 11L4 11L4 12L8 12L8 10L7 10L7 9L6 9L6 10L4 10L4 9L3 9L3 10L2 10L2 11L1 11L1 12L2 12L2 13L1 13L1 14L2 14L2 15L3 15L3 16L4 16L4 18L1 18L1 19L2 19L2 20L1 20L1 21L2 21L2 22L3 22L3 20L5 20L5 19L6 19L6 18L5 18L5 16L7 16L7 15L8 15L8 16L9 16L9 15L10 15L10 14L11 14L11 17L10 17L10 18L11 18L11 19L12 19L12 20L14 20L14 19L15 19L15 20L16 20L16 21L17 21L17 22L14 22L14 21L12 21L12 22L11 22L11 24L12 24L12 25L11 25L11 26L12 26L12 28L13 28L13 30L12 30L12 31L13 31L13 32L14 32L14 28L16 28L16 27L17 27L17 25L18 25L18 27L20 27L20 25L22 25L22 26L23 26L23 25L24 25L24 24L26 24L26 23L27 23L27 22L28 22L28 20L29 20L29 21L30 21L30 20L29 20L29 19L28 19L28 18L29 18L29 17L30 17L30 15L27 15L27 13L25 13L25 12L26 12L26 11L28 11L28 10L26 10L26 11L24 11L24 12L23 12L23 11L22 11L22 10L18 10L18 11L21 11L21 13L20 13L20 12L17 12L17 13L16 13L16 14L18 14L18 15L16 15L16 16L18 16L18 17L17 17L17 18L16 18L16 19L15 19L15 16L14 16L14 15L15 15L15 13L14 13L14 12L16 12L16 11L17 11L17 10L15 10L15 11L14 11L14 12L13 12L13 11L12 11L12 8L13 8L13 9L17 9L17 8L16 8L16 6L17 6L17 7L18 7L18 6L17 6L17 5L15 5L15 7L14 7L14 6L13 6L13 7L12 7L12 6L11 6L11 7L10 7L10 5ZM20 5L20 7L21 7L21 5ZM6 10L6 11L7 11L7 10ZM22 12L22 13L21 13L21 14L20 14L20 15L19 15L19 16L20 16L20 17L21 17L21 18L22 18L22 19L19 19L19 17L18 17L18 19L19 19L19 20L18 20L18 21L19 21L19 20L20 20L20 22L19 22L19 23L18 23L18 22L17 22L17 23L16 23L16 25L17 25L17 23L18 23L18 24L20 24L20 23L21 23L21 24L24 24L24 23L25 23L25 22L26 22L26 21L27 21L27 19L26 19L26 18L28 18L28 17L29 17L29 16L28 16L28 17L27 17L27 15L26 15L26 16L25 16L25 15L24 15L24 13L23 13L23 12ZM2 13L2 14L3 14L3 15L4 15L4 14L3 14L3 13ZM12 13L12 15L14 15L14 13ZM18 13L18 14L19 14L19 13ZM6 14L6 15L7 15L7 14ZM21 14L21 15L20 15L20 16L21 16L21 15L22 15L22 17L23 17L23 19L24 19L24 20L23 20L23 23L24 23L24 22L25 22L25 21L26 21L26 19L25 19L25 17L24 17L24 16L23 16L23 15L22 15L22 14ZM1 16L1 17L2 17L2 16ZM12 16L12 19L14 19L14 18L13 18L13 16ZM4 18L4 19L5 19L5 18ZM16 19L16 20L17 20L17 19ZM4 21L4 22L5 22L5 21ZM6 21L6 22L7 22L7 21ZM13 22L13 23L12 23L12 24L14 24L14 26L13 26L13 25L12 25L12 26L13 26L13 28L14 28L14 27L16 27L16 26L15 26L15 24L14 24L14 22ZM21 22L21 23L22 23L22 22ZM29 22L29 23L28 23L28 24L30 24L30 23L31 23L31 22ZM25 25L25 28L28 28L28 25ZM26 26L26 27L27 27L27 26ZM29 28L29 29L28 29L28 31L29 31L29 29L30 29L30 28ZM22 29L22 30L21 30L21 32L23 32L23 29ZM24 29L24 30L25 30L25 29ZM24 31L24 32L25 32L25 31ZM8 32L8 33L9 33L9 32ZM0 0L0 7L7 7L7 0ZM1 1L1 6L6 6L6 1ZM2 2L2 5L5 5L5 2ZM33 0L26 0L26 7L33 7ZM32 1L27 1L27 6L32 6ZM31 2L28 2L28 5L31 5ZM0 33L7 33L7 26L0 26ZM1 32L6 32L6 27L1 27ZM2 31L5 31L5 28L2 28Z" fill="#000000"/></g></g>
+  </svg>
+  <text x="410" y="384" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#4a4844">Scan to pay alice</text>
+
+  <!-- Inspector Sidebar -->
+  <rect x="580" y="48" width="300" height="412" fill="#f6f7f7" stroke="#dcdcde"/>
+  <text x="600" y="78" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1e1e1e">Block: Stellar Tags Pay Button</text>
+  <line x1="580" y1="92" x2="880" y2="92" stroke="#dcdcde"/>
+
+  <text x="600" y="118" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#1e1e1e">Payment Details</text>
+
+  <text x="600" y="142" font-family="system-ui, sans-serif" font-size="11" fill="#50575e">Stellar Tag</text>
+  <rect x="600" y="148" width="260" height="30" rx="2" fill="#ffffff" stroke="#8c8f94"/>
+  <text x="610" y="167" font-family="system-ui, sans-serif" font-size="12" fill="#1e1e1e">alice</text>
+
+  <text x="600" y="198" font-family="system-ui, sans-serif" font-size="11" fill="#50575e">Amount (optional)</text>
+  <rect x="600" y="204" width="260" height="30" rx="2" fill="#ffffff" stroke="#8c8f94"/>
+  <text x="610" y="223" font-family="system-ui, sans-serif" font-size="12" fill="#1e1e1e">10</text>
+
+  <text x="600" y="254" font-family="system-ui, sans-serif" font-size="11" fill="#50575e">Button Label</text>
+  <rect x="600" y="260" width="260" height="30" rx="2" fill="#ffffff" stroke="#8c8f94"/>
+  <text x="610" y="279" font-family="system-ui, sans-serif" font-size="12" fill="#1e1e1e">Tip me</text>
+
+  <line x1="580" y1="308" x2="880" y2="308" stroke="#dcdcde"/>
+  <text x="600" y="332" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#1e1e1e">Display &amp; QR Code</text>
+
+  <rect x="600" y="348" width="36" height="20" rx="10" fill="#2271b1"/>
+  <circle cx="626" cy="358" r="7" fill="#ffffff"/>
+  <text x="646" y="362" font-family="system-ui, sans-serif" font-size="12" fill="#1e1e1e">Display QR Code</text>
+
+  <text x="600" y="394" font-family="system-ui, sans-serif" font-size="11" fill="#50575e">QR Code Size: 180 px</text>
+  <line x1="600" y1="410" x2="860" y2="410" stroke="#c3c4c7" stroke-width="4" stroke-linecap="round"/>
+  <line x1="600" y1="410" x2="650" y2="410" stroke="#2271b1" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="650" cy="410" r="6" fill="#2271b1"/>
+</svg>
