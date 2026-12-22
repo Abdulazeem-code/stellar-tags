@@ -168,6 +168,26 @@ Actions are namespaced: `user.registered`, `user.unregistered`,
 `user.transferred`, `user.blocked`, `webhook.created`, `webhook.deleted`. Rows
 are removed with the user, so a purge does not leave a trail behind.
 
+### SEP-10 web authentication
+
+Challenge and token endpoints from [SEP-0010](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0010.md). Disabled (`404`) unless `SEP10_SIGNING_SECRET` is set. Errors use `{ "error": "..." }`. See the [SEP-10 guide](sep-10.md) for the full flow, JWT claims and a runnable example.
+
+#### `GET /auth`
+Issues a challenge transaction signed by the server.
+- **Query Parameters:**
+  - `account` (required) - Client `G...` or muxed `M...` address.
+  - `memo` (optional) - Unsigned 64-bit ID memo. Not allowed with an `M...` account.
+  - `home_domain` (optional) - Must equal `SEP10_HOME_DOMAIN`.
+  - `client_domain` (optional) - Accepted and ignored.
+- **Returns:** `{ transaction, network_passphrase }`. The challenge is single-use and expires after `SEP10_CHALLENGE_TIMEOUT_SECONDS`.
+- **Status Codes:** `200 OK`, `400 Bad Request` (invalid parameters), `404 Not Found` (SEP-10 disabled), `503 Service Unavailable` (Redis).
+
+#### `POST /auth`
+Exchanges a signed challenge for a JWT.
+- **Body:** `transaction` (string) - The signed challenge XDR, as `application/json` or `application/x-www-form-urlencoded`.
+- **Returns:** `{ token }`.
+- **Status Codes:** `200 OK`, `400 Bad Request` (missing, malformed, expired or reused challenge), `401 Unauthorized` (signatures below the account's medium threshold), `404 Not Found` (SEP-10 disabled), `503 Service Unavailable` (Redis, Horizon or JWT signing).
+
 ### `GET /health`
 Aggregates the status of every external dependency: PostgreSQL (a `SELECT 1`
 through Prisma), Redis (`PING`) and Stellar Horizon (an HTTP request to
