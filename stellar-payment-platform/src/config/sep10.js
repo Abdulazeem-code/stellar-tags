@@ -40,6 +40,7 @@ const disabledConfig = () => ({
   webAuthEndpoint: null,
   challengeTimeoutSeconds: DEFAULT_CHALLENGE_TIMEOUT_SECONDS,
   jwtExpiry: DEFAULT_JWT_EXPIRY,
+  clientDomainsAllowed: [],
   networkPassphrase: null,
   network: null,
 });
@@ -51,7 +52,7 @@ const disabledConfig = () => ({
  * @returns {{
  *   enabled: boolean, signingKey: string|null, homeDomain: string|null,
  *   webAuthDomain: string|null, webAuthEndpoint: string|null,
- *   challengeTimeoutSeconds: number, jwtExpiry: string,
+ *   challengeTimeoutSeconds: number, jwtExpiry: string, clientDomainsAllowed: string[],
  *   networkPassphrase: string|null, network: string|null
  * }}
  * @throws {ApiError} with a secret-free message when an enabled setting is bad
@@ -120,6 +121,7 @@ function getSep10Config(env = process.env) {
     webAuthEndpoint: `https://${webAuthDomain}/auth`,
     challengeTimeoutSeconds: values.SEP10_CHALLENGE_TIMEOUT_SECONDS,
     jwtExpiry: values.SEP10_JWT_EXPIRY,
+    clientDomainsAllowed: values.SEP10_CLIENT_DOMAINS_ALLOWED,
     networkPassphrase,
     network,
   };
