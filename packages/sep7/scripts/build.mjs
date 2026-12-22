@@ -1,0 +1,14 @@
+import { spawnSync } from "node:child_process";
+import { mkdir, rm } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+const root = fileURLToPath(new URL("../", import.meta.url));
+await rm(resolve(root, "dist"), { recursive: true, force: true });
+await mkdir(resolve(root, "dist"), { recursive: true });
+const shared = { entryPoints: [resolve(root, "src/index.ts")], bundle: true, platform: "browser", target: ["es2022"] };
+await build({ ...shared, format: "esm", outfile: resolve(root, "dist/index.js") });
+await build({ ...shared, format: "cjs", outfile: resolve(root, "dist/index.cjs") });
+const tsc = resolve(root, "node_modules/typescript/bin/tsc");
+const result = spawnSync(process.execPath, [tsc, "--project", resolve(root, "tsconfig.json")], { cwd: root, stdio: "inherit" });
+if (result.status !== 0) process.exit(result.status ?? 1);

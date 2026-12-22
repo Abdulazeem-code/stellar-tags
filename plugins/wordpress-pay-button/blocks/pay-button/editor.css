@@ -1,0 +1,9 @@
+/* Editor-only styles for Stellar Tags Pay Button */
+
+.stpb-editor-preview .stpb-pay-button {
+	pointer-events: none;
+}
+
+.stpb-editor-preview .stpb-notice {
+	margin: 0;
+}
