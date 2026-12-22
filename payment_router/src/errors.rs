@@ -118,6 +118,10 @@ pub enum Error {
     InvalidThreshold = 51,
     /// A multisig signer set contains the same address more than once.
     DuplicateSigner = 52,
+    /// A multi-signature approval or proposal was submitted after its `deadline_ledger`.
+    ApprovalExpired = 53,
+    /// A multi-signature proposal hash has already been executed and consumed.
+    ApprovalAlreadyConsumed = 54,
 }
 
 #[allow(non_upper_case_globals)]

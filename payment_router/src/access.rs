@@ -3,7 +3,7 @@ use crate::storage::{
     DataKey, ExtraKey, PauseLevel, Role, INSTANCE_BUMP_AMOUNT, INSTANCE_LIFETIME_THRESHOLD,
     PERSISTENT_BUMP_AMOUNT, PERSISTENT_LIFETIME_THRESHOLD,
 };
-use crate::types::ActionType;
+use crate::types::{ActionType, MultisigProposal};
 use core::cmp::Ordering;
 use soroban_sdk::xdr::ToXdr;
 use soroban_sdk::{Address, Bytes, BytesN, Env, Symbol, Vec};
@@ -312,6 +312,122 @@ fn multisig_config_hash(env: &Env, signers: &Vec<Address>, threshold: u32) -> By
         .into()
 }
 
+/// Computes the approval digest for a multi-signature proposal, incorporating
+/// the proposal's payload hash, nonce, and deadline ledger sequence.
+pub fn multisig_proposal_digest(env: &Env, proposal: &MultisigProposal) -> BytesN<32> {
+    env.crypto()
+        .sha256(
+            &(
+                proposal.payload_hash.clone(),
+                proposal.nonce,
+                proposal.deadline_ledger,
+            )
+                .to_xdr(env),
+        )
+        .into()
+}
+
+/// Returns `true` if the proposal identified by `digest` has already been
+/// executed and marked as consumed.
+pub fn is_proposal_consumed(env: &Env, digest: &BytesN<32>) -> bool {
+    env.storage()
+        .persistent()
+        .get(&ExtraKey::ConsumedProposal(digest.clone()))
+        .unwrap_or(false)
+}
+
+/// Records a multisig signer's approval for a time-bounded, nonce-scoped
+/// proposal. Rejects approvals submitted after `proposal.deadline_ledger`
+/// with `Error::ApprovalExpired`, and rejects proposals whose digest has
+/// already been consumed.
+pub fn approve_multisig_proposal(
+    env: &Env,
+    proposal: &MultisigProposal,
+    signer: Address,
+) -> Result<u32, Error> {
+    if env.ledger().sequence() > proposal.deadline_ledger {
+        return Err(Error::ApprovalExpired);
+    }
+
+    let (current_signers, _) = load_multisig_config(env)?;
+    if !current_signers.contains(&signer) {
+        return Err(Error::NotMultisigSigner);
+    }
+    signer.require_auth();
+
+    let digest = multisig_proposal_digest(env, proposal);
+    if is_proposal_consumed(env, &digest) {
+        return Err(Error::ApprovalAlreadyConsumed);
+    }
+
+    let key = ExtraKey::MultisigProposalApproval(digest);
+    let mut approvals: Vec<Address> = env
+        .storage()
+        .persistent()
+        .get(&key)
+        .unwrap_or_else(|| Vec::new(env));
+    if approvals.contains(&signer) {
+        return Err(Error::AlreadyApproved);
+    }
+    approvals.push_back(signer);
+    env.storage().persistent().set(&key, &approvals);
+    env.storage().persistent().extend_ttl(
+        &key,
+        PERSISTENT_LIFETIME_THRESHOLD,
+        PERSISTENT_BUMP_AMOUNT,
+    );
+    Ok(approvals.len())
+}
+
+/// Validates that `proposal` has not expired, has not already been executed,
+/// and has collected at least `threshold` effective approvals from the current
+/// multisig signer set. Marks the proposal digest as consumed in persistent
+/// storage to prevent replay attacks.
+pub fn execute_multisig_proposal(
+    env: &Env,
+    proposal: &MultisigProposal,
+) -> Result<BytesN<32>, Error> {
+    if env.ledger().sequence() > proposal.deadline_ledger {
+        return Err(Error::ApprovalExpired);
+    }
+
+    let digest = multisig_proposal_digest(env, proposal);
+    if is_proposal_consumed(env, &digest) {
+        return Err(Error::ApprovalAlreadyConsumed);
+    }
+
+    let (current_signers, threshold) = load_multisig_config(env)?;
+    let approval_key = ExtraKey::MultisigProposalApproval(digest.clone());
+    let stored: Vec<Address> = env
+        .storage()
+        .persistent()
+        .get(&approval_key)
+        .unwrap_or_else(|| Vec::new(env));
+
+    let mut effective_count = 0u32;
+    for i in 0..stored.len() {
+        if let Some(approver) = stored.get(i) {
+            if current_signers.contains(&approver) {
+                effective_count += 1;
+            }
+        }
+    }
+    if effective_count < threshold {
+        return Err(Error::InsufficientApprovals);
+    }
+
+    env.storage().persistent().remove(&approval_key);
+    let consumed_key = ExtraKey::ConsumedProposal(digest.clone());
+    env.storage().persistent().set(&consumed_key, &true);
+    env.storage().persistent().extend_ttl(
+        &consumed_key,
+        PERSISTENT_LIFETIME_THRESHOLD,
+        PERSISTENT_BUMP_AMOUNT,
+    );
+
+    Ok(digest)
+}
+
 pub fn approve_multisig_config(
     env: &Env,
     signers: &Vec<Address>,
@@ -452,4 +568,154 @@ pub fn validate_queued_action(env: &Env, action: &ActionType) -> Result<(), Erro
         _ => {}
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::PaymentRouter;
+    use soroban_sdk::testutils::{Address as _, Ledger};
+    use soroban_sdk::{vec, Env};
+
+    fn setup_multisig(env: &Env) -> (Address, Address, Address, Address) {
+        let contract_id = env.register(PaymentRouter, ());
+        let s1 = Address::generate(env);
+        let s2 = Address::generate(env);
+        let s3 = Address::generate(env);
+        let signers = vec![env, s1.clone(), s2.clone(), s3.clone()];
+        env.as_contract(&contract_id, || {
+            store_multisig_config(env, signers, 2).unwrap();
+        });
+        (contract_id, s1, s2, s3)
+    }
+
+    #[test]
+    fn test_multisig_proposal_approval_succeeds_before_deadline() {
+        let env = Env::default();
+        env.mock_all_auths();
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 100;
+        });
+
+        let (contract_id, s1, s2, _s3) = setup_multisig(&env);
+        let proposal = MultisigProposal {
+            payload_hash: BytesN::from_array(&env, &[7u8; 32]),
+            deadline_ledger: 150,
+            nonce: 1,
+        };
+
+        env.as_contract(&contract_id, || {
+            let count1 = approve_multisig_proposal(&env, &proposal, s1.clone()).unwrap();
+            assert_eq!(count1, 1);
+
+            let count2 = approve_multisig_proposal(&env, &proposal, s2.clone()).unwrap();
+            assert_eq!(count2, 2);
+
+            let digest = execute_multisig_proposal(&env, &proposal).unwrap();
+            assert_eq!(digest, multisig_proposal_digest(&env, &proposal));
+            assert!(is_proposal_consumed(&env, &digest));
+        });
+    }
+
+    #[test]
+    fn test_multisig_proposal_approval_fails_after_deadline_ledger() {
+        let env = Env::default();
+        env.mock_all_auths();
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 100;
+        });
+
+        let (contract_id, s1, s2, _s3) = setup_multisig(&env);
+        let proposal = MultisigProposal {
+            payload_hash: BytesN::from_array(&env, &[9u8; 32]),
+            deadline_ledger: 120,
+            nonce: 42,
+        };
+
+        env.as_contract(&contract_id, || {
+            assert_eq!(
+                approve_multisig_proposal(&env, &proposal, s1.clone()),
+                Ok(1)
+            );
+        });
+
+        // Advance ledger sequence past deadline_ledger.
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 121;
+        });
+
+        env.as_contract(&contract_id, || {
+            assert_eq!(
+                approve_multisig_proposal(&env, &proposal, s2.clone()),
+                Err(Error::ApprovalExpired)
+            );
+            assert_eq!(
+                execute_multisig_proposal(&env, &proposal),
+                Err(Error::ApprovalExpired)
+            );
+        });
+    }
+
+    #[test]
+    fn test_multisig_proposal_replay_rejected() {
+        let env = Env::default();
+        env.mock_all_auths();
+        env.ledger().with_mut(|li| {
+            li.sequence_number = 50;
+        });
+
+        let (contract_id, s1, s2, s3) = setup_multisig(&env);
+        let proposal = MultisigProposal {
+            payload_hash: BytesN::from_array(&env, &[3u8; 32]),
+            deadline_ledger: 200,
+            nonce: 7,
+        };
+
+        env.as_contract(&contract_id, || {
+            approve_multisig_proposal(&env, &proposal, s1.clone()).unwrap();
+            approve_multisig_proposal(&env, &proposal, s2.clone()).unwrap();
+            let digest = execute_multisig_proposal(&env, &proposal).unwrap();
+            assert!(is_proposal_consumed(&env, &digest));
+
+            // Replaying approval or execution of the same proposal must fail.
+            assert_eq!(
+                approve_multisig_proposal(&env, &proposal, s3.clone()),
+                Err(Error::ApprovalAlreadyConsumed)
+            );
+            assert_eq!(
+                execute_multisig_proposal(&env, &proposal),
+                Err(Error::ApprovalAlreadyConsumed)
+            );
+        });
+    }
+
+    #[test]
+    fn test_multisig_proposal_digest_changes_with_nonce_and_deadline() {
+        let env = Env::default();
+        let payload = BytesN::from_array(&env, &[5u8; 32]);
+
+        let p1 = MultisigProposal {
+            payload_hash: payload.clone(),
+            deadline_ledger: 100,
+            nonce: 1,
+        };
+        let p2 = MultisigProposal {
+            payload_hash: payload.clone(),
+            deadline_ledger: 100,
+            nonce: 2,
+        };
+        let p3 = MultisigProposal {
+            payload_hash: payload,
+            deadline_ledger: 101,
+            nonce: 1,
+        };
+
+        let d1 = multisig_proposal_digest(&env, &p1);
+        let d2 = multisig_proposal_digest(&env, &p2);
+        let d3 = multisig_proposal_digest(&env, &p3);
+
+        assert_ne!(d1, d2);
+        assert_ne!(d1, d3);
+        assert_ne!(d2, d3);
+    }
 }

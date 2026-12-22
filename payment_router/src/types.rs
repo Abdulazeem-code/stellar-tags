@@ -264,6 +264,18 @@ pub struct MultisigConfig {
     pub threshold: u32,
 }
 
+/// A time-bounded, nonce-scoped multi-signature proposal.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct MultisigProposal {
+    /// Hash of the action payload being approved (e.g. WASM hash or config hash).
+    pub payload_hash: BytesN<32>,
+    /// Ledger sequence number after which approvals for this proposal expire.
+    pub deadline_ledger: u32,
+    /// Unique proposal nonce incorporated into the approval digest.
+    pub nonce: u64,
+}
+
 /// Adapter interface implemented by the DEX used for an arbitrary token swap.
 #[contractclient(name = "DexRouterClient")]
 pub trait DexRouter {
