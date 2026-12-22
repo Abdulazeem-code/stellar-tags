@@ -245,9 +245,10 @@ const userRoutes = require("./src/routes/v1/userRoutes")(redisClient);
 const federationRoutes = require("./src/routes/v1/federationRoutes")(redisClient);
 const graphQLMiddleware = createGraphQLMiddleware({ prismaClient: prisma });
 
+const RATE_LIMIT_SCALE = Number(process.env.RATE_LIMIT_SCALE) || 1;
 const limiter = createTokenBucketLimiter(redisClient, {
-  capacity: 100,
-  refillRate: 100 / (15 * 60), // 100 requests per 15 minutes
+  capacity: 100 * RATE_LIMIT_SCALE,
+  refillRate: (100 * RATE_LIMIT_SCALE) / (15 * 60), // 100 requests per 15 minutes
   prefix: 'global-rl:',
   // SSE streams are exempt: an EventSource reconnect loop must not consume a
   // caller's REST quota. They are bounded separately by a per-IP limiter on
@@ -398,8 +399,8 @@ app.use("/api/v1", v1Router);
 // limiter. Uses the same Redis-backed store so the limit is shared across
 // all distributed nodes.
 const authLimiter = createTokenBucketLimiter(redisClient, {
-  capacity: 20,
-  refillRate: 20 / (15 * 60), // 20 requests per 15 minutes
+  capacity: 20 * RATE_LIMIT_SCALE,
+  refillRate: (20 * RATE_LIMIT_SCALE) / (15 * 60), // 20 requests per 15 minutes
   prefix: 'auth-rl:',
   keyGenerator: (req) =>
     req.ip || (req.connection && req.connection.remoteAddress) || "",

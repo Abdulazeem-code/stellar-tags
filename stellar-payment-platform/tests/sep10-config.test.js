@@ -177,21 +177,21 @@ describe('getSep10Config — invalid values', () => {
   });
 });
 
-describe('getSep10Config — client domain allow-list', () => {
-  it('defaults to no restriction', () => {
-    expect(getSep10Config(enabledEnv()).clientDomainsAllowed).toEqual([]);
+describe('getSep10Config — loopback', () => {
+  it('accepts a loopback home domain with a port and serves it over http', () => {
+    const config = getSep10Config(enabledEnv({ SEP10_HOME_DOMAIN: 'localhost:5055' }));
+
+    expect(config.homeDomain).toBe('localhost:5055');
+    expect(config.webAuthEndpoint).toBe('http://localhost:5055/auth');
   });
 
-  it('parses a comma-separated list into lower-case hostnames', () => {
-    const config = getSep10Config(
-      enabledEnv({ SEP10_CLIENT_DOMAINS_ALLOWED: ' Lobstr.co, ,example.com ' }),
+  it('keeps https for every non-loopback domain', () => {
+    expect(getSep10Config(enabledEnv()).webAuthEndpoint).toBe('https://example.com/auth');
+  });
+
+  it('still rejects a port on a public domain', () => {
+    expect(() => getSep10Config(enabledEnv({ SEP10_HOME_DOMAIN: 'example.com:5055' }))).toThrow(
+      /SEP10_HOME_DOMAIN/,
     );
-    expect(config.clientDomainsAllowed).toEqual(['lobstr.co', 'example.com']);
-  });
-
-  it('rejects a malformed entry', () => {
-    expect(() =>
-      getSep10Config(enabledEnv({ SEP10_CLIENT_DOMAINS_ALLOWED: 'https://lobstr.co' })),
-    ).toThrow(/SEP10_CLIENT_DOMAINS_ALLOWED/);
   });
 });

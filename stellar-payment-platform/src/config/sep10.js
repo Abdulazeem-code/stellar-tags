@@ -18,7 +18,7 @@
  */
 
 const { ApiError } = require('../errors');
-const { sep10EnvSchema } = require('../schemas/sep10Schema');
+const { sep10EnvSchema, isLoopbackHost } = require('../schemas/sep10Schema');
 
 const DEFAULT_CHALLENGE_TIMEOUT_SECONDS = 900;
 const DEFAULT_JWT_EXPIRY = '24h';
@@ -40,7 +40,6 @@ const disabledConfig = () => ({
   webAuthEndpoint: null,
   challengeTimeoutSeconds: DEFAULT_CHALLENGE_TIMEOUT_SECONDS,
   jwtExpiry: DEFAULT_JWT_EXPIRY,
-  clientDomainsAllowed: [],
   networkPassphrase: null,
   network: null,
 });
@@ -52,7 +51,7 @@ const disabledConfig = () => ({
  * @returns {{
  *   enabled: boolean, signingKey: string|null, homeDomain: string|null,
  *   webAuthDomain: string|null, webAuthEndpoint: string|null,
- *   challengeTimeoutSeconds: number, jwtExpiry: string, clientDomainsAllowed: string[],
+ *   challengeTimeoutSeconds: number, jwtExpiry: string,
  *   networkPassphrase: string|null, network: string|null
  * }}
  * @throws {ApiError} with a secret-free message when an enabled setting is bad
@@ -118,10 +117,9 @@ function getSep10Config(env = process.env) {
     signingKey: keypair.publicKey(),
     homeDomain,
     webAuthDomain,
-    webAuthEndpoint: `https://${webAuthDomain}/auth`,
+    webAuthEndpoint: `${isLoopbackHost(webAuthDomain) ? 'http' : 'https'}://${webAuthDomain}/auth`,
     challengeTimeoutSeconds: values.SEP10_CHALLENGE_TIMEOUT_SECONDS,
     jwtExpiry: values.SEP10_JWT_EXPIRY,
-    clientDomainsAllowed: values.SEP10_CLIENT_DOMAINS_ALLOWED,
     networkPassphrase,
     network,
   };

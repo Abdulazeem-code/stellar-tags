@@ -18,14 +18,20 @@ const emptyToUndefined = (value) =>
     ? undefined
     : value;
 
-// A bare hostname: SEP-10 discovery URLs are built from these values, so a
-// scheme, path, port or whitespace would produce a malformed stellar.toml.
+const DNS_HOSTNAME = /^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))*$/;
+const LOOPBACK_HOST = /^(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/;
+
+const isLoopbackHost = (value) => LOOPBACK_HOST.test(value);
+
+// Ports are accepted on loopback hosts only, so local conformance runs work
+// while a published stellar.toml can never carry a non-standard port.
 const hostname = z
   .string()
   .trim()
+  .min(1, 'must be a non-empty hostname')
   .max(253, 'must be at most 253 characters')
-  .regex(
-    /^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))*$/,
+  .refine(
+    (value) => DNS_HOSTNAME.test(value) || isLoopbackHost(value),
     'must be a bare hostname without scheme, path, port or whitespace',
   );
 
@@ -52,15 +58,7 @@ const sep10EnvSchema = z.object({
     (value) => emptyToUndefined(value) ?? 'testnet',
     z.enum(['testnet', 'public'], 'must be "testnet" or "public"'),
   ),
-  SEP10_CLIENT_DOMAINS_ALLOWED: z.preprocess(
-    (value) =>
-      (emptyToUndefined(value) ?? '')
-        .split(',')
-        .map((item) => item.trim().toLowerCase())
-        .filter(Boolean),
-    z.array(hostname),
-  ),
   STELLAR_TAG_DOMAIN: z.preprocess(emptyToUndefined, hostname.optional()),
 });
 
-module.exports = { sep10EnvSchema, emptyToUndefined };
+module.exports = { sep10EnvSchema, emptyToUndefined, hostname, isLoopbackHost };
