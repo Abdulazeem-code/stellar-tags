@@ -3,7 +3,7 @@ const { prisma } = require('../../prismaClient');
 const { verifyMultiSignerThreshold } = require('../multisigner-verifier');
 const { logger } = require('../logger');
 
-async function transferAccount(username, oldAddress, newAddress, oldSignature, newSignature) {
+async function transferAccount(username, oldAddress, newAddress, oldSignature, newSignature, stellarAccount) {
   if (!username) {
     const error = new Error('Username is required');
     error.statusCode = 400;
@@ -22,7 +22,7 @@ async function transferAccount(username, oldAddress, newAddress, oldSignature, n
     throw error;
   }
 
-  if (!oldSignature || !newSignature) {
+  if ((!oldSignature && !stellarAccount) || !newSignature) {
     const error = new Error('Signatures from both old and new addresses are required');
     error.statusCode = 400;
     throw error;
@@ -47,13 +47,21 @@ async function transferAccount(username, oldAddress, newAddress, oldSignature, n
   }
 
   // 2. Verify old signature against the current address
-  const oldVerification = await verifyMultiSignerThreshold(oldAddress, [oldSignature], {
-    operationType: 'management',
-  });
-  if (!oldVerification.success) {
-    const error = new Error(oldVerification.errorMessage || 'Signature verification failed for the current address');
-    error.statusCode = 401;
-    throw error;
+  if (stellarAccount) {
+    if (user.address !== stellarAccount) {
+      const error = new Error('Authenticated account does not own this username.');
+      error.statusCode = 403;
+      throw error;
+    }
+  } else {
+    const oldVerification = await verifyMultiSignerThreshold(oldAddress, [oldSignature], {
+      operationType: 'management',
+    });
+    if (!oldVerification.success) {
+      const error = new Error(oldVerification.errorMessage || 'Signature verification failed for the current address');
+      error.statusCode = 401;
+      throw error;
+    }
   }
 
   // 3. Verify new signature against the new address
