@@ -1,0 +1,428 @@
+name: WordPress Pay Button Plugin
+
+on:
+  push:
+    paths:
+      - "plugins/wordpress-pay-button/**"
+      - ".github/workflows/plugin-wordpress-pay-button.yml"
+  pull_request:
+    paths:
+      - "plugins/wordpress-pay-button/**"
+      - ".github/workflows/plugin-wordpress-pay-button.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-workflow:
+    name: Validate workflow YAML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure genuine YAML parser (PyYAML) is available in isolated venv
+        run: |
+          if ! command -v python3 >/dev/null 2>&1; then
+            echo "::error::python3 is not available on the runner."
+            exit 1
+          fi
+          VENV_DIR="${{ runner.temp }}/stpb-yaml-venv"
+          python3 -m venv "$VENV_DIR"
+          "$VENV_DIR/bin/pip" install --quiet --no-cache-dir "PyYAML==6.0.5"
+          "$VENV_DIR/bin/python" -c "import yaml; print('PyYAML version:', yaml.__version__)"
+          echo "YAML_PYTHON=${VENV_DIR}/bin/python" >> "$GITHUB_ENV"
+
+      - name: Parse workflow YAML and verify invariants
+        run: |
+          "$YAML_PYTHON" - <<'PY'
+          import yaml
+
+          workflow_path = ".github/workflows/plugin-wordpress-pay-button.yml"
+          with open(workflow_path, "r", encoding="utf-8") as fh:
+              doc = yaml.safe_load(fh)
+
+          assert isinstance(doc, dict), "Workflow root must be a YAML mapping."
+
+          # PyYAML (YAML 1.1) parses bare `on` keys as boolean True.
+          triggers = doc.get("on") if "on" in doc else doc.get(True)
+          assert isinstance(triggers, dict), "Missing workflow `on` triggers."
+
+          expected_paths = {
+              "plugins/wordpress-pay-button/**",
+              ".github/workflows/plugin-wordpress-pay-button.yml",
+          }
+          for event in ("push", "pull_request"):
+              assert event in triggers, f"Missing `{event}` trigger."
+              paths = set(triggers[event].get("paths", []))
+              assert paths == expected_paths, (
+                  f"Unexpected paths for `{event}`: {sorted(paths)}"
+              )
+
+          jobs = doc.get("jobs", {})
+          for job_name in ("validate-workflow", "php-tests", "wp-runtime-smoke", "plugin-check"):
+              assert job_name in jobs, f"Missing required job `{job_name}`."
+
+          pcp_steps = [
+              s for s in jobs["plugin-check"].get("steps", [])
+              if str(s.get("uses", "")).startswith("wordpress/plugin-check-action@")
+          ]
+          assert len(pcp_steps) == 1, "Expected exactly one wordpress/plugin-check-action step."
+          pcp_with = pcp_steps[0].get("with", {})
+
+          assert pcp_with.get("build-dir") == "./plugins/wordpress-pay-button", (
+              f"Unexpected build-dir: {pcp_with.get('build-dir')!r}"
+          )
+          assert pcp_with.get("slug") == "stellar-tags-pay-button", (
+              f"Unexpected slug: {pcp_with.get('slug')!r}"
+          )
+
+          for field in ("categories", "exclude-directories", "exclude-files"):
+              val = pcp_with.get(field, "")
+              assert isinstance(val, str) and val != "", f"`{field}` must be non-empty."
+              assert not val.endswith("\n"), f"`{field}` must not end with a trailing newline."
+
+          categories = set(pcp_with["categories"].splitlines())
+          expected_categories = {
+              "general",
+              "plugin_repo",
+              "security",
+              "performance",
+              "accessibility",
+          }
+          assert categories == expected_categories, f"Unexpected categories: {sorted(categories)}"
+
+          exclude_dirs = set(pcp_with["exclude-directories"].splitlines())
+          expected_dirs = {"tests", "vendor", "lib", "assets/screenshots"}
+          assert expected_dirs.issubset(exclude_dirs), (
+              f"Missing expected exclude-directories: {sorted(expected_dirs - exclude_dirs)}"
+          )
+
+          exclude_files = set(pcp_with["exclude-files"].splitlines())
+          expected_files = {
+              ".gitignore",
+              ".pcpignore",
+              "composer.json",
+              "composer.lock",
+              "phpunit.xml.dist",
+              "README.md",
+              "THIRD_PARTY_LICENSES.md",
+          }
+          assert ".pcpignore" in exclude_files, "`.pcpignore` must be excluded."
+          assert expected_files.issubset(exclude_files), (
+              f"Missing expected exclude-files: {sorted(expected_files - exclude_files)}"
+          )
+
+          print("Workflow YAML parsed and all invariants verified successfully.")
+          PY
+
+  php-tests:
+    name: PHP ${{ matrix.php }} lint and PHPUnit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.1", "8.2", "8.3"]
+    defaults:
+      run:
+        working-directory: plugins/wordpress-pay-button
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: xmlwriter, iconv, mbstring, dom
+          tools: composer:v2
+
+      - name: PHP syntax check
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Install Composer dev dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHPUnit tests
+        run: vendor/bin/phpunit --testdox
+
+  wp-runtime-smoke:
+    name: WordPress runtime smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js for wp-env
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configure and start real WordPress via pinned wp-env
+        run: |
+          WP_ENV_DIR="${{ runner.temp }}/stpb-wp-env"
+          WP_ENV_CLI_DIR="${{ runner.temp }}/stpb-wp-env-cli"
+          mkdir -p "$WP_ENV_DIR" "$WP_ENV_CLI_DIR"
+
+          cat > "$WP_ENV_DIR/stpb-smoke.php" <<'PHP'
+          <?php
+
+          function stpb_sanitize_annotation( string $text ): string {
+              $clean = preg_replace( '/[\r\n\t]+/', ' ', $text );
+              $clean = is_string( $clean ) ? trim( $clean ) : '';
+              $clean = preg_replace( '/\b(Bearer\s+\S+|gh[pousr]_[A-Za-z0-9_]+|S[A-Z2-7]{55})\b/', '[REDACTED]', $clean );
+              $clean = is_string( $clean ) ? $clean : '';
+              $clean = str_replace( '%', '%25', $clean );
+              if ( strlen( $clean ) > 220 ) {
+                  $clean = substr( $clean, 0, 217 ) . '...';
+              }
+              return $clean;
+          }
+
+          function stpb_assert( bool $condition, string $message ): void {
+              if ( ! $condition ) {
+                  $safe = stpb_sanitize_annotation( $message );
+                  echo "::error title=WordPress Runtime Smoke Assertion Failed::{$safe}\n";
+                  fwrite( STDERR, "SMOKE ASSERTION FAILED: {$message}\n" );
+                  exit( 1 );
+              }
+          }
+
+          try {
+          // Ensure unauthenticated visitor context for frontend shortcode/escaping assertions.
+          wp_set_current_user( 0 );
+
+          // Shortcode rendering & escaping.
+          $sc = do_shortcode( '[stellar_tags_pay tag="alice" amount="10" label="Tip me"]' );
+          stpb_assert( str_contains( $sc, 'href="https://stellar-tags.vercel.app/pay/alice?amount=10"' ), 'Shortcode href mismatch' );
+          stpb_assert( str_contains( $sc, '<span class="stpb-pay-button__label">Tip me</span>' ), 'Shortcode label mismatch' );
+          stpb_assert( str_contains( $sc, '<span class="stpb-pay-button__amount">10 XLM</span>' ), 'Shortcode amount mismatch' );
+          stpb_assert( str_contains( $sc, 'target="_blank" rel="noopener noreferrer"' ), 'Shortcode rel/target missing' );
+
+          $xss = do_shortcode( '[stellar_tags_pay tag="alice" amount="10" label="<script>alert(1)</script>Safe"]' );
+          stpb_assert( ! str_contains( $xss, '<script>' ), 'Shortcode failed to strip/escape script tag' );
+          stpb_assert( str_contains( $xss, 'Safe' ), 'Shortcode sanitized label text missing' );
+
+          $bad_url = do_shortcode( '[stellar_tags_pay tag="alice" dashboard_url="javascript:alert(1)"]' );
+          stpb_assert( '' === $bad_url, 'Unsafe dashboard_url should produce empty output for unauthenticated user' );
+
+          // Locally generated SVG QR code through real WordPress wp_kses().
+          $qr_html = do_shortcode( '[stellar_tags_pay tag="alice" amount="10" label="Tip me" show_qr="true" qr_size="200"]' );
+          stpb_assert( str_contains( $qr_html, 'stpb-qr-container' ), 'QR container missing' );
+          stpb_assert( str_contains( $qr_html, '<svg ' ) && str_contains( $qr_html, '</svg>' ), 'Inline SVG QR missing after wp_kses' );
+          stpb_assert( str_contains( $qr_html, '<path' ), 'SVG QR path modules missing' );
+          stpb_assert( ! str_contains( $qr_html, '<?xml' ), 'XML prologue was not stripped from inline SVG' );
+          stpb_assert( str_contains( $qr_html, 'Scan to pay alice' ), 'QR caption missing' );
+
+          // Gutenberg block registration & rendering.
+          $registry = \WP_Block_Type_Registry::get_instance();
+          stpb_assert( $registry->is_registered( 'stellar-tags/pay-button' ), 'Block stellar-tags/pay-button is not registered' );
+
+          $block_html = do_blocks( '<!-- wp:stellar-tags/pay-button {"tag":"alice","amount":"10","label":"Tip me","showQr":"1","className":"custom-smoke-class"} /-->' );
+          stpb_assert( str_contains( $block_html, 'wp-block-stellar-tags-pay-button' ), 'Block wrapper class missing' );
+          stpb_assert( str_contains( $block_html, 'href="https://stellar-tags.vercel.app/pay/alice?amount=10"' ), 'Block checkout href mismatch' );
+          stpb_assert( str_contains( $block_html, '<svg ' ), 'Block inline SVG QR missing' );
+          stpb_assert( 1 === substr_count( $block_html, 'custom-smoke-class' ), 'Block custom className should appear exactly once' );
+
+          // Load WordPress admin Settings API template helpers (not loaded by default in WP-CLI).
+          require_once ABSPATH . 'wp-admin/includes/template.php';
+
+          // Settings API sanitization & block inheritance of global defaults.
+          $admin_settings = new \StellarTags\PayButton\AdminSettings();
+          $admin_settings->register_settings();
+
+          update_option(
+              \StellarTags\PayButton\Options::OPTION_NAME,
+              array(
+                  'dashboard_url' => 'https://checkout.example.com/',
+                  'default_tag'   => 'Alice',
+                  'default_asset' => 'native',
+                  'default_label' => '<b>Support</b>',
+                  'default_theme' => 'blue',
+                  'show_qr'       => '1',
+                  'qr_size'       => '999',
+                  'open_new_tab'  => '',
+              )
+          );
+          $saved = get_option( \StellarTags\PayButton\Options::OPTION_NAME );
+          stpb_assert( is_array( $saved ), 'Saved settings must be an array' );
+          stpb_assert( 'https://checkout.example.com' === $saved['dashboard_url'], 'Settings dashboard_url not normalized' );
+          stpb_assert( 'alice' === $saved['default_tag'], 'Settings default_tag not normalized' );
+          stpb_assert( 'XLM' === $saved['default_asset'], 'Settings default_asset not normalized' );
+          stpb_assert( 'Support' === $saved['default_label'], 'Settings default_label not sanitized' );
+          stpb_assert( 'blue' === $saved['default_theme'], 'Settings default_theme mismatch' );
+          stpb_assert( true === $saved['show_qr'], 'Settings show_qr mismatch' );
+          stpb_assert( 512 === $saved['qr_size'], 'Settings qr_size not clamped to 512' );
+          stpb_assert( false === $saved['open_new_tab'], 'Settings open_new_tab mismatch' );
+
+          // Block with default attributes inherits global dashboard_url, tag, label, theme, QR, QR size, and new_tab defaults.
+          $inherited_block = do_blocks( '<!-- wp:stellar-tags/pay-button /-->' );
+          stpb_assert( str_contains( $inherited_block, 'href="https://checkout.example.com/pay/alice"' ), 'Block did not inherit global dashboard_url/default_tag' );
+          stpb_assert( str_contains( $inherited_block, '<span class="stpb-pay-button__label">Support</span>' ), 'Block did not inherit global default_label' );
+          stpb_assert( str_contains( $inherited_block, 'stpb-theme-blue' ), 'Block did not inherit global default_theme' );
+          stpb_assert( str_contains( $inherited_block, '<svg ' ), 'Block did not inherit global show_qr=true' );
+          stpb_assert( str_contains( $inherited_block, 'width="512"' ), 'Block did not inherit global qr_size=512' );
+          stpb_assert( ! str_contains( $inherited_block, 'target="_blank"' ), 'Block did not inherit global open_new_tab=false' );
+
+          // Reject unsafe dashboard URL, preserve previous valid value, and record a Settings API error.
+          update_option(
+              \StellarTags\PayButton\Options::OPTION_NAME,
+              array(
+                  'dashboard_url' => 'javascript:alert(1)',
+                  'default_tag'   => 'alice',
+                  'show_qr'       => '1',
+                  'qr_size'       => '512',
+                  'open_new_tab'  => '',
+              )
+          );
+          $after_bad = get_option( \StellarTags\PayButton\Options::OPTION_NAME );
+          stpb_assert( 'https://checkout.example.com' === $after_bad['dashboard_url'], 'Invalid dashboard_url was not reverted' );
+          stpb_assert( true === $after_bad['show_qr'], 'Valid show_qr setting was not preserved' );
+          stpb_assert( 512 === $after_bad['qr_size'], 'Valid qr_size setting was not preserved' );
+          stpb_assert( false === $after_bad['open_new_tab'], 'Valid open_new_tab setting was not preserved' );
+          $settings_errors = get_settings_errors( \StellarTags\PayButton\Options::OPTION_NAME );
+          $error_codes     = array_column( $settings_errors, 'code' );
+          stpb_assert( in_array( 'stpb_invalid_dashboard_url', $error_codes, true ), 'Expected stpb_invalid_dashboard_url settings error' );
+
+          echo "All WordPress runtime smoke assertions passed.\n";
+          } catch ( \Throwable $e ) {
+              $location = basename( $e->getFile() ) . ':' . $e->getLine();
+              $summary  = stpb_sanitize_annotation( get_class( $e ) . ' in ' . $location . ' - ' . $e->getMessage() );
+              echo "::error title=WordPress Runtime Smoke Exception::{$summary}\n";
+              fwrite( STDERR, "SMOKE EXCEPTION: {$summary}\n" );
+              exit( 1 );
+          }
+          PHP
+
+          cat > "$WP_ENV_DIR/.wp-env.json" <<EOF
+          {
+            "core": null,
+            "port": 8888,
+            "testsPort": 8889,
+            "mappings": {
+              "wp-content/plugins/stellar-tags-pay-button": "${{ github.workspace }}/plugins/wordpress-pay-button",
+              "stpb-smoke.php": "./stpb-smoke.php"
+            },
+            "config": {
+              "WP_DEBUG": true,
+              "WP_DEBUG_LOG": true,
+              "WP_DEBUG_DISPLAY": false
+            }
+          }
+          EOF
+
+          npm install --prefix "$WP_ENV_CLI_DIR" --no-fund --no-audit "@wordpress/env@12.4.1"
+          WP_ENV_BIN="${WP_ENV_CLI_DIR}/node_modules/.bin/wp-env"
+          echo "WP_ENV_BIN=${WP_ENV_BIN}" >> "$GITHUB_ENV"
+
+          cd "$WP_ENV_DIR"
+          "$WP_ENV_BIN" start
+          echo "WP_ENV_STARTED=true" >> "$GITHUB_ENV"
+
+      - name: Record exact WordPress and PHP versions tested
+        run: |
+          cd "${{ runner.temp }}/stpb-wp-env"
+          RAW_WP="$("$WP_ENV_BIN" run cli wp core version)"
+          RAW_PHP="$("$WP_ENV_BIN" run cli php -r 'echo PHP_VERSION, PHP_EOL;')"
+          WP_VERSION="$(printf '%s\n' "$RAW_WP" | tr -d '\r' | sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g; s/^[[:space:]]+//; s/[[:space:]]+$//' | grep -Eo '^[0-9]+\.[0-9]+(\.[0-9]+)?([-.][A-Za-z0-9]+)?$' | tail -n 1 || true)"
+          PHP_VERSION="$(printf '%s\n' "$RAW_PHP" | tr -d '\r' | sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g; s/^[[:space:]]+//; s/[[:space:]]+$//' | grep -Eo '^[0-9]+\.[0-9]+(\.[0-9]+)?([-.][A-Za-z0-9]+)?$' | tail -n 1 || true)"
+          if [ -z "$WP_VERSION" ]; then
+            echo "::error::Failed to capture non-empty WordPress core version. Raw output: $RAW_WP"
+            exit 1
+          fi
+          if [ -z "$PHP_VERSION" ]; then
+            echo "::error::Failed to capture non-empty PHP version. Raw output: $RAW_PHP"
+            exit 1
+          fi
+          echo "Tested WordPress version: ${WP_VERSION}"
+          echo "Tested PHP version: ${PHP_VERSION}"
+          echo "::notice title=WordPress Runtime Smoke Test Environment::WordPress ${WP_VERSION} | PHP ${PHP_VERSION}"
+          {
+            echo "### WordPress Runtime Smoke Test Environment"
+            echo "- WordPress core version: \`${WP_VERSION}\`"
+            echo "- PHP version: \`${PHP_VERSION}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Activate plugin and verify runtime behavior
+        run: |
+          cd "${{ runner.temp }}/stpb-wp-env"
+
+          # Clear any pre-existing debug log before activation.
+          "$WP_ENV_BIN" run cli bash -c 'rm -f /var/www/html/wp-content/debug.log'
+
+          # 1. Plugin activation (checks for fatals and early translation notices).
+          if ! "$WP_ENV_BIN" run cli wp plugin activate stellar-tags-pay-button; then
+            echo "::error title=WordPress Plugin Activation Failed::wp plugin activate stellar-tags-pay-button exited non-zero."
+            exit 1
+          fi
+          if ! "$WP_ENV_BIN" run cli wp plugin is-active stellar-tags-pay-button; then
+            echo "::error title=WordPress Plugin Not Active::stellar-tags-pay-button is not active after activation."
+            exit 1
+          fi
+
+          # 2. Confirm smoke script mount and verify shortcode, escaping, block, QR, and Settings API.
+          if ! "$WP_ENV_BIN" run cli test -f /var/www/html/stpb-smoke.php; then
+            echo "::error title=Smoke Script Mount Missing::/var/www/html/stpb-smoke.php was not mounted in wp-env container."
+            exit 1
+          fi
+          "$WP_ENV_BIN" run cli wp eval-file /var/www/html/stpb-smoke.php
+
+          # 3. Uninstall behavior (skip deleting mounted plugin directory while running uninstall.php).
+          "$WP_ENV_BIN" run cli wp plugin deactivate stellar-tags-pay-button
+          "$WP_ENV_BIN" run cli wp plugin uninstall stellar-tags-pay-button --skip-delete
+          "$WP_ENV_BIN" run cli wp eval 'if ( false !== get_option( "stpb_settings", false ) ) { echo "::error title=WordPress Uninstall Verification Failed::stpb_settings option was not removed on uninstall\n"; fwrite( STDERR, "stpb_settings option was not removed on uninstall\n" ); exit( 1 ); } echo "Uninstall cleanup verified.\n";'
+
+      - name: Inspect WordPress debug.log
+        if: always() && env.WP_ENV_STARTED == 'true'
+        run: |
+          cd "${{ runner.temp }}/stpb-wp-env"
+          "$WP_ENV_BIN" run cli bash -c '
+            LOG="/var/www/html/wp-content/debug.log"
+            if [ ! -s "$LOG" ]; then
+              echo "No PHP warnings, notices, or _doing_it_wrong entries logged."
+              exit 0
+            fi
+            MATCHES="$(grep -Ei "(PHP Fatal error|PHP Parse error|Uncaught Error|Uncaught Exception|stellar-tags-pay-button|StellarTags\\\\PayButton|stpb_|stpb-smoke\.php)" "$LOG" || true)"
+            if [ -n "$MATCHES" ]; then
+              SUMMARY="$(printf "%s\n" "$MATCHES" | head -n 3 | sed -E "s#/var/www/html/##g; s#(Bearer[[:space:]]+[^[:space:]]+|gh[pousr]_[A-Za-z0-9_]+|S[A-Z2-7]{55})#[REDACTED]#g; s/([A-Za-z0-9._%+-]+)@[A-Za-z0-9.-]+/[REDACTED_EMAIL]/g; s/%/%25/g" | tr "\r\n" " " | cut -c1-240)"
+              echo "::error title=WordPress debug.log Plugin Error::${SUMMARY}"
+              exit 1
+            fi
+            echo "::warning::Unrelated environment notices were written to debug.log (none matched plugin or fatal patterns)."
+          '
+
+      - name: Stop wp-env
+        if: always()
+        run: |
+          if [ "${WP_ENV_STARTED:-false}" = "true" ] && [ -d "${{ runner.temp }}/stpb-wp-env" ] && [ -n "${WP_ENV_BIN:-}" ]; then
+            cd "${{ runner.temp }}/stpb-wp-env"
+            "$WP_ENV_BIN" stop || true
+          fi
+
+  plugin-check:
+    name: WordPress Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run WordPress Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: './plugins/wordpress-pay-button'
+          slug: 'stellar-tags-pay-button'
+          categories: |-
+            general
+            plugin_repo
+            security
+            performance
+            accessibility
+          exclude-directories: |-
+            tests
+            vendor
+            lib
+            assets/screenshots
+          exclude-files: |-
+            .gitignore
+            .pcpignore
+            composer.json
+            composer.lock
+            phpunit.xml.dist
+            README.md
+            THIRD_PARTY_LICENSES.md
