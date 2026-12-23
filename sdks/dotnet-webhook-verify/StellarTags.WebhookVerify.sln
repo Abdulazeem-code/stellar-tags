@@ -1,0 +1,27 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StellarTags.WebhookVerify", "src\StellarTags.WebhookVerify\StellarTags.WebhookVerify.csproj", "{B4E4A6D2-4F55-4C9C-9F31-1E0A93E9F201}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StellarTags.WebhookVerify.Tests", "tests\StellarTags.WebhookVerify.Tests\StellarTags.WebhookVerify.Tests.csproj", "{C8D7B214-91A2-488E-8E94-6D2C51B80A02}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B4E4A6D2-4F55-4C9C-9F31-1E0A93E9F201}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4E4A6D2-4F55-4C9C-9F31-1E0A93E9F201}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4E4A6D2-4F55-4C9C-9F31-1E0A93E9F201}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4E4A6D2-4F55-4C9C-9F31-1E0A93E9F201}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C8D7B214-91A2-488E-8E94-6D2C51B80A02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C8D7B214-91A2-488E-8E94-6D2C51B80A02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C8D7B214-91A2-488E-8E94-6D2C51B80A02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C8D7B214-91A2-488E-8E94-6D2C51B80A02}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
