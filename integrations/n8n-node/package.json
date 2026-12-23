@@ -1,0 +1,62 @@
+{
+	"name": "n8n-nodes-stellar-tags",
+	"version": "0.1.0",
+	"description": "n8n community nodes for Stellar Tags (SEP-0002 tag resolution, address lookup, payment requests, and verified webhook triggers)",
+	"license": "MIT",
+	"homepage": "https://github.com/Abdulazeem-code/stellar-tags/tree/main/integrations/n8n-node",
+	"keywords": [
+		"n8n-community-node-package",
+		"stellar",
+		"stellar-tags",
+		"sep-0002",
+		"webhook"
+	],
+	"author": {
+		"name": "Stellar Tags Contributors",
+		"email": "hello@stellartags.xyz"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Abdulazeem-code/stellar-tags.git",
+		"directory": "integrations/n8n-node"
+	},
+	"scripts": {
+		"build": "node ./scripts/build.mjs",
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix",
+		"typecheck": "tsc --noEmit",
+		"test": "npm run build && node --test test/*.test.mjs"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/StellarTagsApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/StellarTags/StellarTags.node.js",
+			"dist/nodes/StellarTagsWebhookTrigger/StellarTagsWebhookTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@eslint/js": "9.29.0",
+		"@n8n/eslint-plugin-community-nodes": "~1.3.0",
+		"@types/node": "^22.0.0",
+		"eslint": "9.29.0",
+		"eslint-import-resolver-typescript": "^4.4.3",
+		"eslint-plugin-import-x": "^4.15.2",
+		"eslint-plugin-n8n-nodes-base": "^2.0.0",
+		"n8n-workflow": "~2.10.0",
+		"typescript": "^5.9.2",
+		"typescript-eslint": "^8.70.0"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"engines": {
+		"node": ">=20"
+	}
+}
