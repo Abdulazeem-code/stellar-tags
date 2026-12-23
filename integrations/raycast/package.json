@@ -1,0 +1,83 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "stellar-tags",
+  "title": "Stellar Tags",
+  "description": "Look up Stellar Tags via SEP-0002 federation, inspect memos and reverse-lookup addresses, and create shareable pay links and SEP-7 URIs.",
+  "icon": "icon.png",
+  "author": "ingenious-02",
+  "categories": [
+    "Developer Tools",
+    "Finance"
+  ],
+  "license": "MIT",
+  "platforms": [
+    "macOS",
+    "Windows"
+  ],
+  "commands": [
+    {
+      "name": "resolve-tag",
+      "title": "Resolve Stellar Tag",
+      "description": "Resolve a Stellar Tag or G... address via SEP-0002 federation and copy address or memo",
+      "mode": "view"
+    },
+    {
+      "name": "create-pay-link",
+      "title": "Create Pay Link",
+      "description": "Build and copy a Stellar Tags pay link and SEP-7 URI for a tag, amount, and asset",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "apiBaseUrl",
+      "type": "textfield",
+      "required": false,
+      "title": "Stellar Tags API Base URL",
+      "description": "Public Stellar Tags API base URL (defaults to the testnet deployment; /api/v1 prefix is also supported).",
+      "default": "https://stellar-tags.onrender.com",
+      "placeholder": "https://stellar-tags.onrender.com"
+    },
+    {
+      "name": "payPageBaseUrl",
+      "type": "textfield",
+      "required": false,
+      "title": "Pay Page Base URL",
+      "description": "Stellar Tags dashboard URL used when generating shareable HTTPS pay links.",
+      "default": "https://stellar-tags.vercel.app",
+      "placeholder": "https://stellar-tags.vercel.app"
+    },
+    {
+      "name": "defaultDomain",
+      "type": "textfield",
+      "required": false,
+      "title": "Default Federation Domain",
+      "description": "Optional federation domain appended when resolving a bare tag without *domain (leave blank to use the API default).",
+      "default": "",
+      "placeholder": "stellar-tags.onrender.com"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.18.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "eslint": "^9.39.4",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.0"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "lint": "eslint \"src/**\" \"test/**\" && prettier --check \"src/**\" \"test/**\"",
+    "lint:ray": "ray lint",
+    "fix-lint": "eslint \"src/**\" \"test/**\" --fix && prettier --write \"src/**\" \"test/**\"",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
