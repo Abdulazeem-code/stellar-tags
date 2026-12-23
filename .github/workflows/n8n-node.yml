@@ -1,0 +1,32 @@
+name: n8n community node
+
+on:
+  push:
+    paths:
+      - "integrations/n8n-node/**"
+      - ".github/workflows/n8n-node.yml"
+  pull_request:
+    paths:
+      - "integrations/n8n-node/**"
+      - ".github/workflows/n8n-node.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: integrations/n8n-node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: integrations/n8n-node/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
