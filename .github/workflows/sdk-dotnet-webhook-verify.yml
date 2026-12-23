@@ -1,0 +1,30 @@
+name: .NET webhook verifier SDK
+
+on:
+  push:
+    paths:
+      - "sdks/dotnet-webhook-verify/**"
+  pull_request:
+    paths:
+      - "sdks/dotnet-webhook-verify/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/dotnet-webhook-verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build with warnings as errors
+        run: dotnet build --no-restore -warnaserror
+
+      - name: Run xUnit tests
+        run: dotnet test --no-build --verbosity normal
