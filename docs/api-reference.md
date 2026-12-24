@@ -150,6 +150,10 @@ curl "http://localhost:5000/users/ada*localhost/activity?limit=20" \
 The signature may also be sent in the request body as `signature` /
 `signerAddress`, matching `GET /webhooks`.
 
+Alternatively, send a SEP-10 bearer token (`Authorization: Bearer <jwt>`) for the
+account that owns the username; no signature is needed. A token for another
+account gets `403`; an expired, invalid or email-session token gets `401`.
+
 - **Query Parameters:**
   - `page` (optional) - 1-based page number, default 1.
   - `limit` (optional) - rows per page, default 10, capped at 100.
@@ -161,7 +165,8 @@ The signature may also be sent in the request body as `signature` /
   - `200 OK`: Trail returned.
   - `400 Bad Request`: Missing signature, or an unparseable/inverted date range.
   - `401 Unauthorized`: The signature does not belong to the account behind the
-    username.
+    username, or the bearer token is invalid or expired.
+  - `403 Forbidden`: The bearer token belongs to a different account.
   - `404 Not Found`: Username not registered.
 
 Actions are namespaced: `user.registered`, `user.unregistered`,

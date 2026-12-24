@@ -1,0 +1,40 @@
+name: Go webhook verifier SDK
+
+on:
+  push:
+    paths:
+      - "sdks/go-webhook-verify/**"
+  pull_request:
+    paths:
+      - "sdks/go-webhook-verify/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/go-webhook-verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: false
+
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Install staticcheck
+        run: go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+
+      - name: Test, vet, and staticcheck
+        run: |
+          go test -v -race ./...
+          go vet ./...
+          staticcheck ./...
