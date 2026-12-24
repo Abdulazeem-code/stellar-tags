@@ -58,6 +58,14 @@ const sep10EnvSchema = z.object({
     (value) => emptyToUndefined(value) ?? 'testnet',
     z.enum(['testnet', 'public'], 'must be "testnet" or "public"'),
   ),
+  SEP10_CLIENT_DOMAINS_ALLOWED: z.preprocess(
+    (value) =>
+      (emptyToUndefined(value) ?? '')
+        .split(',')
+        .map((item) => item.trim().toLowerCase())
+        .filter(Boolean),
+    z.array(hostname),
+  ),
   STELLAR_TAG_DOMAIN: z.preprocess(emptyToUndefined, hostname.optional()),
 });
 

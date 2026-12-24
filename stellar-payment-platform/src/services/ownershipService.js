@@ -43,6 +43,12 @@ const verifyFreighterSignedMessage = ({ message, signature, signerAddress, publi
   return claimedSigner;
 };
 
+const assertAccountOwns = (userRecord, stellarAccount) => {
+  if (userRecord.address !== stellarAccount) {
+    throw httpError('Authenticated account does not own this username.', 403);
+  }
+};
+
 const findUserRecord = async (username) => {
   try {
     // A soft-deleted account must not authenticate, so the lookup is scoped to
@@ -68,6 +74,8 @@ const findUserRecord = async (username) => {
  *   checks the key is a signer on the account; it proves nothing cryptographically,
  *   and account public keys are public. Pass false for destructive operations so
  *   only a real signed message is accepted.
+ * @param {string} [params.stellarAccount] G... address from a verified SEP-10
+ *   token; when set it replaces the signature check.
  * @returns {Promise<{username: string, address: string}>} the authenticated user
  * @throws {Error} with `statusCode` set on any failure
  */
@@ -77,6 +85,7 @@ const authenticateUsernameOwner = async ({
   signerAddress: rawSignerAddress,
   operation = 'webhook',
   allowPublicKeySignature = true,
+  stellarAccount,
 }) => {
   const username = typeof rawUsername === 'string' ? rawUsername.trim() : '';
   const signature = typeof rawSignature === 'string' ? rawSignature.trim() : '';
@@ -84,12 +93,17 @@ const authenticateUsernameOwner = async ({
     typeof rawSignerAddress === 'string' ? rawSignerAddress.trim() : undefined;
 
   if (!username) throw httpError('Missing required field: username.', 400);
-  if (!signature) throw httpError('Missing required field: signature.', 400);
+  if (!signature && !stellarAccount) throw httpError('Missing required field: signature.', 400);
 
   const normalizedUsername = normalizeNameTag(username).toLowerCase();
   const userRecord = await findUserRecord(normalizedUsername);
 
   if (!userRecord) throw httpError('Username not registered.', 404);
+
+  if (stellarAccount) {
+    assertAccountOwns(userRecord, stellarAccount);
+    return userRecord;
+  }
 
   const message = `${operation}:${normalizedUsername}`;
 
@@ -116,5 +130,6 @@ const authenticateUsernameOwner = async ({
 
 module.exports = {
   authenticateUsernameOwner,
+  assertAccountOwns,
   verifyFreighterSignedMessage,
 };

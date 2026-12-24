@@ -8,6 +8,8 @@ const { logger } = require('../../logger');
 const { Keypair, StrKey } = require('@stellar/stellar-sdk');
 const { asyncHandler } = require('../../middleware/asyncHandler');
 const { verifySignedMessage } = require('../../services/signedMessage');
+const { assertAccountOwns } = require('../../services/ownershipService');
+const { optionalSep10 } = require('../../middleware/sep10Auth');
 
 const router = express.Router();
 
@@ -58,7 +60,7 @@ const authenticateWebhookCall = async (req) => {
     error.statusCode = 400;
     throw error;
   }
-  if (!signature) {
+  if (!signature && !req.stellarAccount) {
     const error = new Error('Missing required field: signature.');
     error.statusCode = 400;
     throw error;
@@ -75,6 +77,11 @@ const authenticateWebhookCall = async (req) => {
     const error = new Error('Username not registered.');
     error.statusCode = 404;
     throw error;
+  }
+
+  if (req.stellarAccount) {
+    assertAccountOwns(userRecord, req.stellarAccount);
+    return userRecord;
   }
 
   const operation =
@@ -324,7 +331,7 @@ router.post('/webhooks/verify-test', asyncHandler(async (req, res, next) => {
   }
 }));
 
-router.post('/webhooks', asyncHandler(async (req, res, next) => {
+router.post('/webhooks', optionalSep10(), asyncHandler(async (req, res, next) => {
   try {
     if (!req.is('application/json')) {
       return res.status(415).json({ error: 'Unsupported Media Type. Please send application/json' });
@@ -389,7 +396,7 @@ router.post('/webhooks', asyncHandler(async (req, res, next) => {
   }
 }));
 
-router.get('/webhooks', asyncHandler(async (req, res, next) => {
+router.get('/webhooks', optionalSep10(), asyncHandler(async (req, res, next) => {
   try {
     if (!req.is('application/json') && Object.keys(req.body || {}).length > 0) {
       return res.status(415).json({ error: 'Unsupported Media Type. Please send application/json' });
@@ -425,7 +432,7 @@ router.get('/webhooks', asyncHandler(async (req, res, next) => {
   }
 }));
 
-router.delete('/webhooks/:id', asyncHandler(async (req, res, next) => {
+router.delete('/webhooks/:id', optionalSep10(), asyncHandler(async (req, res, next) => {
   try {
     if (!req.is('application/json') && Object.keys(req.body || {}).length > 0) {
       return res.status(415).json({ error: 'Unsupported Media Type. Please send application/json' });

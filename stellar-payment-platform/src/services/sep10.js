@@ -13,6 +13,7 @@ const { ApiError } = require('../errors');
 const { getSep10Config } = require('../config/sep10');
 const { sep10ChallengeQuerySchema } = require('../schemas/sep10ChallengeSchema');
 const { sep10TokenBodySchema } = require('../schemas/sep10TokenSchema');
+const { resolveClientSigningKey, assertClientDomainAllowed } = require('./sep10ClientDomain');
 
 const CHALLENGE_KEY_PREFIX = 'sep10:challenge:';
 
@@ -96,7 +97,12 @@ async function createSep10Challenge(query, redisClient, env = process.env) {
     throw new ApiError('SERVICE_UNAVAILABLE', 'Redis is not configured');
   }
 
-  const { account, memo, home_domain: requestedHomeDomain } = parseInput(sep10ChallengeQuerySchema, query);
+  const {
+    account,
+    memo,
+    home_domain: requestedHomeDomain,
+    client_domain: clientDomain,
+  } = validateQuery(query);
   if (requestedHomeDomain && requestedHomeDomain !== config.homeDomain) {
     throw invalid('home_domain does not match the configured home domain');
   }
@@ -105,6 +111,12 @@ async function createSep10Challenge(query, redisClient, env = process.env) {
   const muxed = validateAccount(sdk, account);
   if (muxed && memo) {
     throw invalid('memo cannot be used with a muxed account');
+  }
+
+  let clientSigningKey = null;
+  if (clientDomain) {
+    assertClientDomainAllowed(clientDomain, config);
+    clientSigningKey = await resolveClientSigningKey(clientDomain, redisClient, sdk);
   }
 
   let keypair;
@@ -125,8 +137,8 @@ async function createSep10Challenge(query, redisClient, env = process.env) {
       config.networkPassphrase,
       config.webAuthDomain,
       memo || null,
-      null,
-      null,
+      clientDomain || null,
+      clientSigningKey,
     );
   } catch (err) {
     // The SDK rejects invalid memo/muxed combinations. All inputs are checked
@@ -155,18 +167,12 @@ const isAccountNotFound = (error) => {
   return status === 404 || /account not found/i.test(String(error?.message || ''));
 };
 
-function clientDomainFromTransaction(tx) {
-  const operation = (tx && Array.isArray(tx.operations)
-    ? tx.operations
-    : []
-  ).find((op) => op && op.name === 'client_domain');
+function clientDomainOperation(tx) {
+  const operation = (tx?.operations ?? []).find((op) => op?.name === 'client_domain');
+  if (operation?.value == null) return null;
 
-  if (!operation || operation.value === undefined || operation.value === null) return null;
-
-  const value = Buffer.isBuffer(operation.value)
-    ? operation.value.toString('utf8')
-    : String(operation.value);
-  return value.trim() || null;
+  const domain = String(operation.value).trim().toLowerCase();
+  return domain ? { domain, source: operation.source } : null;
 }
 
 /**
@@ -222,7 +228,16 @@ async function verifySep10Challenge(body, redisClient, env = process.env, deps =
 
   const clientAccountID = verification.clientAccountID;
   const memo = verification.memo == null ? null : String(verification.memo);
-  const clientDomain = clientDomainFromTransaction(verification.tx);
+  const clientDomainOp = clientDomainOperation(verification.tx);
+  const clientDomain = clientDomainOp?.domain ?? null;
+
+  if (clientDomainOp) {
+    assertClientDomainAllowed(clientDomain, config);
+    const expectedKey = await resolveClientSigningKey(clientDomain, redisClient, sdk);
+    if (clientDomainOp.source !== expectedKey) {
+      throw new ApiError('UNAUTHENTICATED', 'Invalid client_domain signing key');
+    }
+  }
 
   // Required at call time (not module load) so a disabled SEP-10 setup does
   // not pull in the Horizon SDK. `deps` lets callers inject the helper.
