@@ -1,0 +1,22 @@
+{
+  "_metadata": { "major_version": 1, "minor_version": 1 },
+  "display_information": { "name": "Stellar Tags", "description": "Resolve Stellar Tags and share SEP-7 payments" },
+  "features": {
+    "slash_commands": [
+      {
+        "command": "/stellartag",
+        "description": "Resolve or pay a Stellar Tag",
+        "usage_hint": "resolve <tag> | pay <tag> <amount> [asset]",
+        "should_escape": false
+      }
+    ],
+    "bot_user": { "display_name": "Stellar Tags", "always_online": false }
+  },
+  "oauth_config": { "scopes": { "bot": ["commands", "chat:write"] } },
+  "settings": {
+    "interactivity": { "is_enabled": false },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": true,
+    "token_rotation_enabled": false
+  }
+}
