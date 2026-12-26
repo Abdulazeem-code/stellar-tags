@@ -1,0 +1,27 @@
+{
+  "name": "stellar-tags-matrix-bot",
+  "version": "1.0.0",
+  "description": "Matrix bot for resolving Stellar Tags and sharing SEP-0007 payment links",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "stellar",
+    "matrix",
+    "bot",
+    "sep-7",
+    "federation"
+  ],
+  "author": "",
+  "license": "GPL-3.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "matrix-bot-sdk": "^0.8.0",
+    "qrcode": "^1.5.4"
+  }
+}

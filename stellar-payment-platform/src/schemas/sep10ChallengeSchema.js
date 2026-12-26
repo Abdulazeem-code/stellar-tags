@@ -41,9 +41,7 @@ const sep10ChallengeQuerySchema = z
     account: sep10Account,
     memo: sep10MemoId.optional(),
     home_domain: bareHostname.optional(),
-    // Full client-domain verification is a separate issue. Accept the parameter
-    // so wallets can send it, but do not put it in the challenge transaction.
-    client_domain: z.string().trim().optional(),
+    client_domain: bareHostname.transform((value) => value.toLowerCase()).optional(),
   })
   .loose();
 

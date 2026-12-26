@@ -1,0 +1,42 @@
+name: SDK — Java Webhook Verify
+
+on:
+  push:
+    paths:
+      - 'sdks/java-webhook-verify/**'
+  pull_request:
+    paths:
+      - 'sdks/java-webhook-verify/**'
+
+jobs:
+  build-and-test:
+    name: Build & Test (Java 17)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/java-webhook-verify
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Build and run tests
+        run: ./gradlew build
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-webhook-verify-test-report
+          path: sdks/java-webhook-verify/build/reports/tests/test/
+          retention-days: 14
