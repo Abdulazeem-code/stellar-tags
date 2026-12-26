@@ -23,11 +23,10 @@ const invalid = (message, cause) =>
 const challengeHash = (transaction) =>
   crypto.createHash('sha256').update(transaction).digest('hex');
 
-function validateQuery(query) {
-  const parsed = sep10ChallengeQuerySchema.safeParse(query ?? {});
+function parseInput(schema, input) {
+  const parsed = schema.safeParse(input ?? {});
   if (!parsed.success) {
-    const issue = parsed.error && parsed.error.issues && parsed.error.issues[0];
-    throw invalid(issue && issue.message ? issue.message : 'Invalid challenge request');
+    throw invalid(parsed.error?.issues?.[0]?.message || 'Invalid challenge request');
   }
   return parsed.data;
 }
@@ -163,15 +162,6 @@ async function createSep10Challenge(query, redisClient, env = process.env) {
   return { transaction, network_passphrase: config.networkPassphrase };
 }
 
-function validateTokenBody(body) {
-  const parsed = sep10TokenBodySchema.safeParse(body ?? {});
-  if (!parsed.success) {
-    const issue = parsed.error && parsed.error.issues && parsed.error.issues[0];
-    throw invalid(issue && issue.message ? issue.message : 'Invalid challenge request');
-  }
-  return parsed.data;
-}
-
 const isAccountNotFound = (error) => {
   const status = Number(error?.response?.status ?? error?.status ?? error?.statusCode);
   return status === 404 || /account not found/i.test(String(error?.message || ''));
@@ -204,7 +194,7 @@ async function verifySep10Challenge(body, redisClient, env = process.env, deps =
     throw new ApiError('SERVICE_UNAVAILABLE', 'Redis is not configured');
   }
 
-  const { transaction } = validateTokenBody(body);
+  const { transaction } = parseInput(sep10TokenBodySchema, body);
   const hash = challengeHash(transaction);
   const key = `${CHALLENGE_KEY_PREFIX}${hash}`;
 
