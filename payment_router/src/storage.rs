@@ -68,6 +68,8 @@ pub enum ExtraKey {
     TwoPhaseCommit(BytesN<32>),
     TelemetryHeader,
     TelemetrySlot(u32),
+    MultisigProposalApproval(BytesN<32>),
+    ConsumedProposal(BytesN<32>),
 }
 
 /// Storage keys for all contract instance and persistent data.
