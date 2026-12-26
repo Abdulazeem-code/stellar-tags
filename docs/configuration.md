@@ -14,11 +14,12 @@ Environment variables, logging and internal mTLS for the server and dashboard.
 - `STELLAR_TAG_DOMAIN` - (Optional) Public domain of the API, for example `stellar-tags.onrender.com`. Published as `FEDERATION_SERVER` in `/.well-known/stellar.toml`, added to the CORS allow-list, and the default for SEP-10 discovery. When unset, `stellar.toml` uses the host the request came in on. Federation lookups for `name*<this domain>` (or the request host) resolve to the stored `name*localhost` tag, so outside wallets can find tags; other domains are not aliased.
 - `PAY_PAGE_URL` - (Optional) Origin of the dashboard, which serves the `/pay/<tag>` page (for example `https://app.example.com`). Payment request links and QR codes point here. Falls back to `PUBLIC_API_URL`, then `DOMAIN`, then the API's own host, which is only right when the dashboard and API share a host.
 - `RUN_HORIZON_LISTENER` - (Optional) Set to `true` to run the Horizon listener inside the API process, so payment requests turn to paid and payments are recorded without a separate `npm run listener` worker. Off by default. Run the listener in one place only: one API instance with this flag, or a separate listener process, never both, or webhooks are delivered twice. Without `REDIS_URL` the listener still matches payments and sends live status updates to this process's clients, but skips webhook delivery and logs a warning.
-- `SEP10_SIGNING_SECRET` - (Optional) Secret key (`S...`) of the dedicated SEP-10 server signing account. SEP-10 is **disabled** when this is unset: startup logs one info line, `stellar.toml` is unchanged and no auth endpoint is advertised. An invalid value fails startup fast; the value is never logged. Only the derived `SIGNING_KEY` is exposed.
+- `SEP10_SIGNING_SECRET` - (Optional) Secret key (`S...`) of the dedicated SEP-10 server signing account. SEP-10 is **disabled** when this is unset: startup logs one info line, `stellar.toml` is unchanged and no auth endpoint is advertised. An invalid value fails startup fast; the value is never logged. Only the derived `SIGNING_KEY` is exposed. Use a dedicated key that holds no funds.
 - `SEP10_HOME_DOMAIN` - (Optional) Home domain whose `stellar.toml` is discovered by wallets. Defaults to `STELLAR_TAG_DOMAIN`; required (via either variable) when SEP-10 is enabled.
 - `SEP10_WEB_AUTH_DOMAIN` - (Optional) Host that serves the auth endpoint. Defaults to `SEP10_HOME_DOMAIN`; the published `WEB_AUTH_ENDPOINT` is `https://<this domain>/auth`.
 - `SEP10_CHALLENGE_TIMEOUT_SECONDS` - (Optional) Challenge lifetime in seconds. Defaults to `900` (15 minutes, as recommended by SEP-10).
 - `SEP10_JWT_EXPIRY` - (Optional) Session JWT lifetime. Defaults to `24h`.
+- `JWT_PRIVATE_KEY` / `JWT_PUBLIC_KEY` - (Optional) PEM-encoded RSA key pair for RS256 tokens; literal `\n` is accepted for newlines. Without them `POST /auth` returns `503`. The public key is served at `/.well-known/jwks.json`. `JWT_EXPIRY` sets the default lifetime (`15m`); SEP-10 tokens use `SEP10_JWT_EXPIRY`.
 - `LOG_DIR` - (Optional) Directory for the rotating log files. Defaults to `stellar-payment-platform/logs`.
 - `LOG_LEVEL` - (Optional) Minimum level to record. Defaults to `info` in production and `debug` elsewhere.
 - `LOG_MAX_SIZE` - (Optional) Size at which the active log file rotates. Defaults to `20m`.
@@ -33,37 +34,9 @@ Environment variables, logging and internal mTLS for the server and dashboard.
 
 For Render deployments, make sure the web service has `DATABASE_URL` set in its environment or linked from a Render PostgreSQL instance before startup. The container runs `prisma migrate deploy` during boot, so the variable must be available at runtime.
 
-### SEP-10 discovery
+### SEP-10
 
-With SEP-10 enabled, `GET /.well-known/stellar.toml` appends three fields to the existing federation entry so wallets can discover the auth endpoint:
-
-```toml
-FEDERATION_SERVER="https://example.com/federation"
-NETWORK_PASSPHRASE="Test SDF Network ; September 2015"
-SIGNING_KEY="G..."
-WEB_AUTH_ENDPOINT="https://example.com/auth"
-```
-
-`SIGNING_KEY` is public; the matching secret never leaves the server configuration. SEP-10 allows the auth server to live on a different domain from the home domain, which is why `SEP10_WEB_AUTH_DOMAIN` is independent of `SEP10_HOME_DOMAIN`.
-
-### SEP-10 challenge endpoint
-
-With SEP-10 enabled, `GET /auth` issues a challenge transaction for a wallet:
-
-```text
-GET /auth?account=G...&memo=123&home_domain=example.com&client_domain=wallet.example.com
-```
-
-- `account` is required and may be a `G...` or muxed `M...` address.
-- `memo` is optional, accepts only a uint64 ID value, and is rejected for muxed accounts.
-- `home_domain` is optional; when supplied it must equal `SEP10_HOME_DOMAIN`.
-- `client_domain` is accepted and ignored for now; client-domain verification is separate work.
-
-Success returns `{ "transaction": "<base64 XDR>", "network_passphrase": "..." }`. The challenge hash is stored in Redis with a TTL equal to `SEP10_CHALLENGE_TIMEOUT_SECONDS` so it can be consumed only once.
-
-`POST /auth` exchanges the signed challenge for a JWT. Both `application/json` (`{ "transaction": "..." }`) and `application/x-www-form-urlencoded` (`transaction=...`) bodies are accepted. The server verifies the challenge with the SDK, checks the client account's medium threshold on Horizon (or the master key when the account does not exist), consumes the stored hash, and returns `{ "token": "<jwt>" }`. The JWT includes `iss`, `sub`, `iat`, `exp`, `jti`, `home_domain` and, when present, `client_domain`; it is signed with the same RS256 key published at `/.well-known/jwks.json`.
-
-When SEP-10 is disabled the endpoint returns `404`; if Redis or Horizon is unavailable it returns `503`. Validation errors use the SEP-10 `{ "error": "..." }` response shape.
+With SEP-10 enabled, `GET /.well-known/stellar.toml` publishes `NETWORK_PASSPHRASE`, `SIGNING_KEY` and `WEB_AUTH_ENDPOINT`, and `/auth` issues challenges and tokens. `SIGNING_KEY` is public; the matching secret never leaves the server. SEP-10 allows the auth server to live on a different domain from the home domain, which is why `SEP10_WEB_AUTH_DOMAIN` is independent of `SEP10_HOME_DOMAIN`. Tokens are signed with `JWT_PRIVATE_KEY`. See [SEP-10 web authentication](sep-10.md).
 
 ## Logging
 

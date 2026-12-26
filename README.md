@@ -40,6 +40,7 @@ payment stack:
 | ↩️ **Safe refunds** | Undeliverable payments go to a refund balance the sender can claim later, instead of aborting the transaction. |
 | 🔐 **Hardened admin** | Role-based access, timelocked actions, M-of-N multisig upgrades, emergency freeze, a dead man's switch. |
 | 🗳️ **Fee governance** | Token-weighted proposals and votes for changing fees. |
+| 🪪 **SEP-10 web authentication** | Wallets prove account ownership with a signed challenge and get a bearer token. See [SEP-10](docs/sep-10.md). |
 | 🔔 **Merchant webhooks** | HMAC-signed deliveries, retries with backoff, a dead letter queue with replay. |
 | 📡 **Live status** | Server-Sent Events stream for payment status updates. |
 | 📊 **Observability** | Prometheus metrics, Grafana dashboard, structured logs, audit logs, CQRS analytics on TimescaleDB. |
@@ -160,6 +161,7 @@ TypeScript bindings still match the contract.
 - [Development guide](docs/development.md): Compose profiles, database, seed data, tests, Render deployment
 - [Configuration](docs/configuration.md): environment variables, logging, internal mTLS
 - [Smart contracts](docs/smart-contracts.md): refunds, swaps, governance, deployment, multisig upgrades
+- [SEP-10 web authentication](docs/sep-10.md): challenge flow, JWT claims, runnable example
 - [API reference](docs/api-reference.md): endpoints, error codes, validation, SSE, DLQ, metrics
 
 **Deep dives**
