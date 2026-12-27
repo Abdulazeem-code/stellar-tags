@@ -10,7 +10,9 @@ export default [
     // declared in `payment-dashboard/package.json`, not the root), aborting the
     // whole root run with ERR_MODULE_NOT_FOUND. They are linted separately
     // via `npm --prefix payment-dashboard run lint`, so exclude them here.
-    ignores: ["payment-dashboard/**", "packages/**"],
+    // Minified third-party assets are not maintained source and are excluded
+    // as they are not suitable for the source lint rules.
+    ignores: ["payment-dashboard/**", "packages/**", "**/*.min.js"],
   },
   js.configs.recommended,
   {

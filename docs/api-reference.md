@@ -150,6 +150,10 @@ curl "http://localhost:5000/users/ada*localhost/activity?limit=20" \
 The signature may also be sent in the request body as `signature` /
 `signerAddress`, matching `GET /webhooks`.
 
+Alternatively, send a SEP-10 bearer token (`Authorization: Bearer <jwt>`) for the
+account that owns the username; no signature is needed. A token for another
+account gets `403`; an expired, invalid or email-session token gets `401`.
+
 - **Query Parameters:**
   - `page` (optional) - 1-based page number, default 1.
   - `limit` (optional) - rows per page, default 10, capped at 100.
@@ -161,12 +165,30 @@ The signature may also be sent in the request body as `signature` /
   - `200 OK`: Trail returned.
   - `400 Bad Request`: Missing signature, or an unparseable/inverted date range.
   - `401 Unauthorized`: The signature does not belong to the account behind the
-    username.
+    username, or the bearer token is invalid or expired.
+  - `403 Forbidden`: The bearer token belongs to a different account.
   - `404 Not Found`: Username not registered.
 
 Actions are namespaced: `user.registered`, `user.unregistered`,
 `user.transferred`, `user.blocked`, `webhook.created`, `webhook.deleted`. Rows
 are removed with the user, so a purge does not leave a trail behind.
+
+### Owner-only endpoints
+These accept either their legacy proof of ownership or a SEP-10 bearer token
+(`Authorization: Bearer <jwt>`) for the account that owns the username. Tokens
+come from `GET /auth` and `POST /auth`; the `iss` and `home_domain` claims must
+match this server. A token for another account returns `403`; an expired,
+invalid or email-session token returns `401`.
+
+| Endpoint | Legacy proof | With a SEP-10 token |
+| --- | --- | --- |
+| `DELETE /register/:username` | `X-Stellar-Signature` / `X-Stellar-Signer` over `unregister:<username>` | No signature needed |
+| `POST /users/:username/transfer` | `oldSignature` and `newSignature` in the body | `oldSignature` is omitted; `newSignature` is still required to prove control of `newAddress` |
+| `POST /webhooks` | `signature` / `signerAddress` in the body | Send `username` and `url`; no signature |
+| `GET /webhooks` | `signature` / `signerAddress` in the body | Send `username`; no signature |
+| `DELETE /webhooks/:id` | `signature` / `signerAddress` in the body | Send `username`; no signature |
+
+`GET /users/:username/activity` accepts a bearer token as described above.
 
 ### `GET /health`
 Aggregates the status of every external dependency: PostgreSQL (a `SELECT 1`

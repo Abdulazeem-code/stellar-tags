@@ -1,0 +1,15 @@
+# Keep the solution file tracked (overrides root *.sln rule)
+!StellarTags.WebhookVerify.sln
+
+# .NET build and test outputs
+bin/
+obj/
+TestResults/
+*.nupkg
+*.snupkg
+*.user
+*.suo
+.vs/
+
+# Local environment secrets
+.env

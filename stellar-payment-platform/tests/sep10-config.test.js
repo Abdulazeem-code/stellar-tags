@@ -176,3 +176,22 @@ describe('getSep10Config — invalid values', () => {
     );
   });
 });
+
+describe('getSep10Config — client domain allow-list', () => {
+  it('defaults to no restriction', () => {
+    expect(getSep10Config(enabledEnv()).clientDomainsAllowed).toEqual([]);
+  });
+
+  it('parses a comma-separated list into lower-case hostnames', () => {
+    const config = getSep10Config(
+      enabledEnv({ SEP10_CLIENT_DOMAINS_ALLOWED: ' Lobstr.co, ,example.com ' }),
+    );
+    expect(config.clientDomainsAllowed).toEqual(['lobstr.co', 'example.com']);
+  });
+
+  it('rejects a malformed entry', () => {
+    expect(() =>
+      getSep10Config(enabledEnv({ SEP10_CLIENT_DOMAINS_ALLOWED: 'https://lobstr.co' })),
+    ).toThrow(/SEP10_CLIENT_DOMAINS_ALLOWED/);
+  });
+});

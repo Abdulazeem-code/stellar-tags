@@ -38,6 +38,7 @@ const {
   usersQuerySchema,
   activityQuerySchema,
 } = require('../../schemas');
+const { optionalSep10 } = require('../../middleware/sep10Auth');
 const { createSignatureRateLimiter } = require('../../middleware/signatureRateLimit');
 const { idempotencyMiddleware } = require('../../../middleware/idempotency');
 
@@ -255,7 +256,7 @@ router.post('/register', signatureRateLimiter, idempotency, requireJson, validat
   }
 }));
 
-router.post('/users/:username/transfer', async (req, res, next) => {
+router.post('/users/:username/transfer', optionalSep10(), async (req, res, next) => {
   if (!req.is('application/json')) {
     return res.status(415).json({ error: "Unsupported Media Type. Please send application/json" });
   }
@@ -270,7 +271,8 @@ router.post('/users/:username/transfer', async (req, res, next) => {
       oldAddress,
       newAddress,
       oldSignature,
-      newSignature
+      newSignature,
+      req.stellarAccount,
     );
 
     return res.status(200).json({
@@ -294,7 +296,7 @@ router.all('/register', (req, res, next) => next(new ApiError('METHOD_NOT_ALLOWE
 // `unregister:<username*domain>` with its key (SEP-53 signed message), sent as
 // `X-Stellar-Signature` / `X-Stellar-Signer` headers or `signature` /
 // `signerAddress` in the JSON body. A bare public key is not accepted.
-router.delete('/register/:username', signatureRateLimiter, asyncHandler(async (req, res, next) => {
+router.delete('/register/:username', optionalSep10(), signatureRateLimiter, asyncHandler(async (req, res, next) => {
   const username = normalizeNameTag(
     typeof req.params.username === 'string' ? req.params.username.trim() : '',
   ).toLowerCase();
@@ -319,7 +321,7 @@ router.delete('/register/:username', signatureRateLimiter, asyncHandler(async (r
       return next(notFoundError);
     }
 
-    if (!signature || typeof signature !== 'string') {
+    if (!req.stellarAccount && (!signature || typeof signature !== 'string')) {
       return next(new ApiError(
         'UNAUTHENTICATED',
         `Sign "unregister:${username}" with the account key and send it as X-Stellar-Signature.`,
@@ -333,6 +335,7 @@ router.delete('/register/:username', signatureRateLimiter, asyncHandler(async (r
         signerAddress,
         operation: 'unregister',
         allowPublicKeySignature: false,
+        stellarAccount: req.stellarAccount,
       });
     } catch (authError) {
       if (authError.statusCode && authError.statusCode < 500) return next(authError);
@@ -529,6 +532,7 @@ router.get('/users', validateSchema({ query: usersQuerySchema }), asyncHandler(a
 
 router.get(
   '/users/:username/activity',
+  optionalSep10(),
   validateSchema({ query: activityQuerySchema }),
   asyncHandler(async (req, res, next) => {
     const rawUsername = typeof req.params.username === 'string' ? req.params.username : '';
@@ -546,7 +550,8 @@ router.get(
         username,
         signature,
         signerAddress,
-        operation: 'activity'
+        operation: 'activity',
+        stellarAccount: req.stellarAccount,
       });
     } catch (err) {
       if (err.statusCode) return next(err);
