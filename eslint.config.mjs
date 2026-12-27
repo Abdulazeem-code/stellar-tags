@@ -5,14 +5,16 @@ import globals from "globals";
 export default [
   {
     // Subprojects carry their own eslint configs and their own dependency
-    // trees. ESLint discovers `payment-dashboard/eslint.config.js` when
-    // walking the tree, then fails to resolve that config's plugins (they are
-    // declared in `payment-dashboard/package.json`, not the root), aborting the
-    // whole root run with ERR_MODULE_NOT_FOUND. They are linted separately
-    // via `npm --prefix payment-dashboard run lint`, so exclude them here.
+    // trees. ESLint discovers nested configs such as
+    // `payment-dashboard/eslint.config.js` and
+    // `integrations/raycast/eslint.config.mjs` when walking the tree, then
+    // fails to resolve those configs' plugins (they are declared in the
+    // subprojects' own `package.json`, not the root), aborting the whole root
+    // run with ERR_MODULE_NOT_FOUND. They are linted separately via their own
+    // scripts/workflows, so exclude them here.
     // Minified third-party assets are not maintained source and are excluded
     // as they are not suitable for the source lint rules.
-    ignores: ["payment-dashboard/**", "packages/**", "**/*.min.js"],
+    ignores: ["payment-dashboard/**", "packages/**", "integrations/raycast/**", "**/*.min.js"],
   },
   js.configs.recommended,
   {
