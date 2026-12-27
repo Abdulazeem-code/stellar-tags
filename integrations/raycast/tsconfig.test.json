@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/lib/validation.ts", "src/lib/links.ts", "src/lib/api.ts", "test/**/*.test.ts"],
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".test-dist",
+    "rootDir": "."
+  }
+}

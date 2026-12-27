@@ -6,8 +6,9 @@ export default [
   {
     // Subprojects carry their own eslint configs and their own dependency
     // trees. ESLint discovers nested configs such as
-    // `payment-dashboard/eslint.config.js` and
-    // `integrations/n8n-node/eslint.config.mjs` when walking the tree, then
+    // `payment-dashboard/eslint.config.js`,
+    // `integrations/n8n-node/eslint.config.mjs` and
+    // `integrations/raycast/eslint.config.mjs` when walking the tree, then
     // fails to resolve those configs' plugins (they are declared in the
     // subprojects' own `package.json`, not the root), aborting the whole root
     // run with ERR_MODULE_NOT_FOUND. They are linted separately via their own
@@ -18,6 +19,7 @@ export default [
       "payment-dashboard/**",
       "packages/**",
       "integrations/n8n-node/**",
+      "integrations/raycast/**",
       "**/*.min.js",
     ],
   },
