@@ -1,0 +1,50 @@
+name: WooCommerce Stellar Tags gateway
+
+on:
+  push:
+    paths:
+      - "plugins/woocommerce-gateway/**"
+  pull_request:
+    paths:
+      - "plugins/woocommerce-gateway/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: wordpress
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pwordpress"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          extensions: mysqli
+      - name: Run unit tests
+        working-directory: plugins/woocommerce-gateway
+        run: |
+          composer install --no-interaction --prefer-dist
+          composer test
+      - name: Run WordPress Plugin Check
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          curl -sSLo wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          php wp-cli.phar core download --path="$WP_PATH" --quiet
+          php wp-cli.phar config create --path="$WP_PATH" --dbname=wordpress --dbuser=root --dbpass=wordpress --dbhost=127.0.0.1 --skip-check --quiet
+          php wp-cli.phar core install --path="$WP_PATH" --url=http://localhost --title="Plugin Check" --admin_user=admin --admin_password=password --admin_email=admin@example.com --skip-email --quiet
+          php wp-cli.phar plugin install plugin-check --path="$WP_PATH" --activate --quiet
+          mkdir -p "$WP_PATH/wp-content/plugins/stellar-tags-woocommerce"
+          cp -R plugins/woocommerce-gateway/. "$WP_PATH/wp-content/plugins/stellar-tags-woocommerce/"
+          php wp-cli.phar plugin check stellar-tags-woocommerce --path="$WP_PATH"
