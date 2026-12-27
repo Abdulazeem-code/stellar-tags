@@ -1,0 +1,13 @@
+{
+	"node": "n8n-nodes-stellar-tags.stellarTags",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Finance & Accounting", "Development"],
+	"resources": {
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/Abdulazeem-code/stellar-tags/blob/main/docs/api-reference.md"
+			}
+		]
+	}
+}

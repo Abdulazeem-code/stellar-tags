@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-stellar-tags.stellarTagsWebhookTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Finance & Accounting", "Development"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/Abdulazeem-code/stellar-tags/blob/main/docs/webhook-signature-verification.md"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/Abdulazeem-code/stellar-tags/blob/main/docs/webhook-signature-verification.md"
+			}
+		]
+	}
+}
