@@ -1,0 +1,37 @@
+name: Python federation SDK
+
+on:
+  push:
+    paths:
+      - "sdks/python-federation/**"
+      - ".github/workflows/sdk-python-federation.yml"
+  pull_request:
+    paths:
+      - "sdks/python-federation/**"
+      - ".github/workflows/sdk-python-federation.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    defaults:
+      run:
+        working-directory: sdks/python-federation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and dev dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run pytest
+        run: python -m pytest -q
+      - name: Run mypy strict check
+        run: python -m mypy --strict src/stellar_tags_federation
+      - name: Run ruff lint check
+        run: python -m ruff check .
+      - name: Run ruff format check
+        run: python -m ruff format --check .

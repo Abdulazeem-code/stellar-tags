@@ -9,6 +9,10 @@
  */
 
 const crypto = require('crypto');
+const { createTomlServer } = require('./helpers/tomlServer');
+
+const mockToml = createTomlServer();
+jest.mock('https', () => ({ get: (...args) => mockToml.get(...args) }));
 
 jest.mock('@stellar/stellar-sdk', () => {
   const { randomBytes } = require('crypto');
@@ -288,6 +292,7 @@ const ENV_KEYS = [
   'SEP10_CHALLENGE_TIMEOUT_SECONDS',
   'SEP10_JWT_EXPIRY',
   'HORIZON_NETWORK',
+  'SEP10_CLIENT_DOMAINS_ALLOWED',
 ];
 
 const enabledEnv = (overrides = {}) => ({
@@ -352,6 +357,7 @@ const assertJwksVerification = (token) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockToml.reset();
 });
 
 describe('POST /auth — successful exchanges', () => {
@@ -445,9 +451,11 @@ describe('POST /auth — successful exchanges', () => {
     });
   });
 
-  it('includes client_domain in the JWT when the challenge contains it', async () => {
-    await withEnv(enabledEnv(), async () => {
-      const transaction = makeChallenge({
+  describe('client_domain', () => {
+    const CLIENT_DOMAIN = 'wallet.example.com';
+
+    const clientDomainChallenge = ({ source = CLIENT_DOMAIN_KEY, signatures } = {}) =>
+      makeChallenge({
         operations: [
           {
             type: 'manageData',
@@ -455,30 +463,56 @@ describe('POST /auth — successful exchanges', () => {
             value: Buffer.from('x'.repeat(48)).toString('base64'),
             source: CLIENT_KEY,
           },
-          {
-            type: 'manageData',
-            name: 'web_auth_domain',
-            value: WEB_AUTH_DOMAIN,
-            source: SERVER_KEY,
-          },
-          {
-            type: 'manageData',
-            name: 'client_domain',
-            value: 'wallet.example.com',
-            source: CLIENT_DOMAIN_KEY,
-          },
+          { type: 'manageData', name: 'web_auth_domain', value: WEB_AUTH_DOMAIN, source: SERVER_KEY },
+          { type: 'manageData', name: 'client_domain', value: CLIENT_DOMAIN, source },
         ],
-        signatures: [SERVER_KEY, CLIENT_KEY, CLIENT_DOMAIN_KEY],
+        signatures: signatures ?? [SERVER_KEY, CLIENT_KEY, source],
       });
-      const redis = makeRedis([challengeHash(transaction)]);
-      loadAccount.mockImplementation(missingAccount);
 
-      const response = await request(makeApp(redis))
-        .post('/auth')
-        .send({ transaction });
+    const exchange = (transaction, env = {}) =>
+      withEnv(enabledEnv(env), () => {
+        loadAccount.mockImplementation(missingAccount);
+        return request(makeApp(makeRedis([challengeHash(transaction)])))
+          .post('/auth')
+          .send({ transaction });
+      });
+
+    it('includes client_domain in the JWT when the domain signed the challenge', async () => {
+      mockToml.serveToml(CLIENT_DOMAIN, CLIENT_DOMAIN_KEY);
+      const response = await exchange(clientDomainChallenge());
 
       expect(response.status).toBe(200);
-      expect(verifyToken(response.body.token).client_domain).toBe('wallet.example.com');
+      expect(verifyToken(response.body.token).client_domain).toBe(CLIENT_DOMAIN);
+    });
+
+    it('rejects a challenge missing the client domain signature', async () => {
+      mockToml.serveToml(CLIENT_DOMAIN, CLIENT_DOMAIN_KEY);
+      const response = await exchange(clientDomainChallenge({ signatures: [SERVER_KEY, CLIENT_KEY] }));
+
+      expect(response.status).toBe(401);
+      expect(response.body.token).toBeUndefined();
+    });
+
+    it('rejects an operation key that differs from the stellar.toml SIGNING_KEY', async () => {
+      mockToml.serveToml(CLIENT_DOMAIN, CLIENT_DOMAIN_KEY);
+      const response = await exchange(clientDomainChallenge({ source: EXTRA_KEY }));
+
+      expect(response.status).toBe(401);
+    });
+
+    it('rejects a stellar.toml without a SIGNING_KEY', async () => {
+      mockToml.serveToml(CLIENT_DOMAIN, null);
+      expect((await exchange(clientDomainChallenge())).status).toBe(400);
+    });
+
+    it('rejects a domain that is not on the allow-list', async () => {
+      mockToml.serveToml(CLIENT_DOMAIN, CLIENT_DOMAIN_KEY);
+      const response = await exchange(clientDomainChallenge(), {
+        SEP10_CLIENT_DOMAINS_ALLOWED: 'lobstr.co',
+      });
+
+      expect(response.status).toBe(400);
+      expect(mockToml.get).not.toHaveBeenCalled();
     });
   });
 

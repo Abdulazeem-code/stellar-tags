@@ -1,0 +1,16 @@
+{
+  "name": "stellar-tags-slack-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/**/*.test.js"
+  },
+  "dependencies": {
+    "@slack/bolt": "^4.4.0",
+    "dotenv": "^16.4.7",
+    "qrcode": "^1.5.4"
+  }
+}

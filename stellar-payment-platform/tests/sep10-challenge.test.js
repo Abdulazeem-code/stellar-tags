@@ -10,6 +10,10 @@
  */
 
 const crypto = require('crypto');
+const { createTomlServer } = require('./helpers/tomlServer');
+
+const mockToml = createTomlServer();
+jest.mock('https', () => ({ get: (...args) => mockToml.get(...args) }));
 
 jest.mock('@stellar/stellar-sdk', () => {
   const { randomBytes } = require('crypto');
@@ -65,6 +69,14 @@ jest.mock('@stellar/stellar-sdk', () => {
       ],
       signatures: [serverAccountID],
     };
+    if (clientDomain) {
+      tx.operations.push({
+        type: 'manageData',
+        name: 'client_domain',
+        value: clientDomain,
+        source: clientSigningKey,
+      });
+    }
     return encodeTx(tx);
   });
 
@@ -163,6 +175,7 @@ const ENV_KEYS = [
   'SEP10_CHALLENGE_TIMEOUT_SECONDS',
   'SEP10_JWT_EXPIRY',
   'HORIZON_NETWORK',
+  'SEP10_CLIENT_DOMAINS_ALLOWED',
 ];
 
 const enabledEnv = (overrides = {}) => ({
@@ -194,7 +207,10 @@ const withEnv = async (overrides, callback) => {
   }
 };
 
-const makeRedis = () => ({ set: jest.fn().mockResolvedValue(1) });
+const makeRedis = () => ({
+  get: jest.fn().mockResolvedValue(null),
+  set: jest.fn().mockResolvedValue(1),
+});
 
 const makeApp = (redisClient) => {
   const app = express();
@@ -204,6 +220,7 @@ const makeApp = (redisClient) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockToml.reset();
 });
 
 describe('GET /auth — challenge issuance', () => {
@@ -216,7 +233,6 @@ describe('GET /auth — challenge issuance', () => {
           account: CLIENT_KEY,
           memo: '42',
           home_domain: HOME_DOMAIN,
-          client_domain: 'wallet.example.com',
         });
 
       expect(response.status).toBe(200);
@@ -252,7 +268,6 @@ describe('GET /auth — challenge issuance', () => {
 
       expect(tx.signatures).toContain(SERVER_KEY);
 
-      // client_domain is accepted but intentionally not passed to the SDK.
       expect(WebAuth.buildChallengeTx).toHaveBeenCalledWith(
         expect.objectContaining({ publicKey: expect.any(Function) }),
         CLIENT_KEY,
@@ -308,6 +323,64 @@ describe('GET /auth — challenge issuance', () => {
       expect(storedKeys).toHaveLength(2);
       expect(new Set(storedKeys).size).toBe(2);
     });
+  });
+});
+
+describe('GET /auth — client_domain', () => {
+  const CLIENT_DOMAIN = 'wallet.example.com';
+  const CLIENT_DOMAIN_KEY = `G${'D'.repeat(55)}`;
+  const challenge = (env, redis = makeRedis(), client_domain = CLIENT_DOMAIN) =>
+    withEnv(enabledEnv(env), () =>
+      request(makeApp(redis)).get('/auth').query({ account: CLIENT_KEY, client_domain }),
+    );
+
+  it('adds a client_domain operation sourced from the domain signing key', async () => {
+    mockToml.serveToml(CLIENT_DOMAIN, CLIENT_DOMAIN_KEY);
+    const redis = makeRedis();
+    const response = await challenge({}, redis);
+
+    expect(response.status).toBe(200);
+    const { tx } = WebAuth.readChallengeTx(
+      response.body.transaction, SERVER_KEY, NETWORK_PASSPHRASE, HOME_DOMAIN, WEB_AUTH_DOMAIN,
+    );
+    expect(tx.operations.find((op) => op.name === 'client_domain')).toMatchObject({
+      value: CLIENT_DOMAIN,
+      source: CLIENT_DOMAIN_KEY,
+    });
+    expect(redis.set).toHaveBeenCalledWith(
+      `sep10:client_domain:${CLIENT_DOMAIN}`, CLIENT_DOMAIN_KEY, { EX: expect.any(Number) },
+    );
+  });
+
+  it('serves the signing key from the cache without refetching', async () => {
+    const redis = { ...makeRedis(), get: jest.fn().mockResolvedValue(CLIENT_DOMAIN_KEY) };
+    expect((await challenge({}, redis)).status).toBe(200);
+    expect(mockToml.get).not.toHaveBeenCalled();
+  });
+
+  it('rejects a stellar.toml without a SIGNING_KEY', async () => {
+    mockToml.serveToml(CLIENT_DOMAIN, null);
+    expect((await challenge({})).status).toBe(400);
+    expect(WebAuth.buildChallengeTx).not.toHaveBeenCalled();
+  });
+
+  it('rejects when the stellar.toml fetch times out', async () => {
+    mockToml.serve(CLIENT_DOMAIN, { hang: true });
+    expect((await challenge({})).status).toBe(400);
+  });
+
+  it('rejects a domain that is not on the allow-list without fetching', async () => {
+    mockToml.serveToml(CLIENT_DOMAIN, CLIENT_DOMAIN_KEY);
+    const rejected = await challenge({ SEP10_CLIENT_DOMAINS_ALLOWED: 'lobstr.co, other.example' });
+    expect(rejected.status).toBe(400);
+    expect(mockToml.get).not.toHaveBeenCalled();
+
+    expect((await challenge({ SEP10_CLIENT_DOMAINS_ALLOWED: 'Wallet.Example.com' })).status).toBe(200);
+  });
+
+  it('rejects an IP-literal client_domain', async () => {
+    expect((await challenge({}, makeRedis(), '169.254.169.254')).status).toBe(400);
+    expect(mockToml.get).not.toHaveBeenCalled();
   });
 });
 

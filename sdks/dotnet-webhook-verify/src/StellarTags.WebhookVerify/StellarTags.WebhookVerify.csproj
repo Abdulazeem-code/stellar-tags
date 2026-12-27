@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+    <PackageId>StellarTags.WebhookVerify</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Stellar Tags Contributors</Authors>
+    <Description>Constant-time HMAC-SHA256 webhook signature and timestamp freshness verification for Stellar Tags.</Description>
+    <PackageTags>stellar;stellar-tags;webhook;hmac;signature;security</PackageTags>
+    <RepositoryUrl>https://github.com/Abdulazeem-code/stellar-tags</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="StellarTags.WebhookVerify.Tests" />
+  </ItemGroup>
+
+</Project>
