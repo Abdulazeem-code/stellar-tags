@@ -10,7 +10,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@actions/core": "^1.11.1",
+    "@actions/core": "^2.0.3",
     "@stellar/stellar-sdk": "^13.1.0"
   },
   "devDependencies": {
@@ -18,5 +18,9 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "undici": "^6.29.2",
+    "toml": "^5.0.1"
   }
 }

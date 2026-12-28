@@ -15,5 +15,8 @@
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^13.3.0"
+  },
+  "overrides": {
+    "toml": "^5.0.1"
   }
 }

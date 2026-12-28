@@ -1,6 +1,6 @@
 # Stellar Tags Matrix Bot
 
-A standalone Matrix bot built with Node.js 22 and [matrix-bot-sdk](https://github.com/turt2live/matrix-bot-sdk) for resolving Stellar Tags and sharing [SEP-0007](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0007.md) payment URIs, HTTPS pay links, and QR images directly in Matrix rooms.
+A standalone Matrix bot built with Node.js 24 and [@vector-im/matrix-bot-sdk](https://github.com/vector-im/matrix-bot-sdk) for resolving Stellar Tags and sharing [SEP-0007](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0007.md) payment URIs, HTTPS pay links, and QR images directly in Matrix rooms.
 
 ## Features
 
@@ -17,7 +17,7 @@ A standalone Matrix bot built with Node.js 22 and [matrix-bot-sdk](https://githu
 
 ## Prerequisites
 
-- Node.js 22 or later (`matrix-bot-sdk` requires Node `>=22.0.0`)
+- Node.js 24 or later (`@vector-im/matrix-bot-sdk` requires Node `>=24.0.0`)
 - npm (or Docker)
 - A dedicated Matrix bot account and access token
 

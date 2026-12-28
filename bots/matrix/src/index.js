@@ -9,7 +9,7 @@ const {
   SimpleFsStorageProvider,
   MemoryStorageProvider,
   AutojoinRoomsMixin,
-} = require('matrix-bot-sdk');
+} = require('@vector-im/matrix-bot-sdk');
 const { getConfig, validateRuntimeConfig } = require('./config');
 const { registerBotHandlers } = require('./bot');
 

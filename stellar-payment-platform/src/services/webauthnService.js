@@ -42,8 +42,7 @@ async function generateRegistrationChallenge(userId, userName, options = {}) {
     });
 
     const excludeCredentials = existingCredentials.map((cred) => ({
-      id: Buffer.from(cred.credentialId, "base64url"),
-      type: "public-key",
+      id: cred.credentialId,
       transports: cred.transports.length > 0 ? cred.transports : undefined,
     }));
 
@@ -51,7 +50,7 @@ async function generateRegistrationChallenge(userId, userName, options = {}) {
     const registrationOptions = await generateRegistrationOptions({
       rpName: RP_NAME,
       rpID: RP_ID,
-      userID: userId,
+      userID: new TextEncoder().encode(userId),
       userName: userName,
       userDisplayName: options.userDisplayName || userName,
       timeout: options.timeout || 60000, // 60 seconds
@@ -127,14 +126,18 @@ async function verifyRegistration(userId, registrationResponse, options = {}) {
       throw new Error("Registration verification failed");
     }
 
-    const { credentialPublicKey, credentialID, counter, aaguid, credentialBackedUp, credentialDeviceType } =
-      verification.registrationInfo;
+    const {
+      credential: { id: credentialID, publicKey: credentialPublicKey, counter },
+      aaguid,
+      credentialBackedUp,
+      credentialDeviceType,
+    } = verification.registrationInfo;
 
     // Store the credential
     const credential = await prisma.webAuthnCredential.create({
       data: {
         userId,
-        credentialId: Buffer.from(credentialID).toString("base64url"),
+        credentialId: credentialID,
         publicKey: Buffer.from(credentialPublicKey).toString("base64"),
         counter: BigInt(counter),
         deviceType: options.deviceType || "unknown",
@@ -196,8 +199,7 @@ async function generateAuthenticationChallenge(userId = null, options = {}) {
       });
 
       allowCredentials = userCredentials.map((cred) => ({
-        id: Buffer.from(cred.credentialId, "base64url"),
-        type: "public-key",
+        id: cred.credentialId,
         transports: cred.transports.length > 0 ? cred.transports : undefined,
       }));
     }
@@ -276,9 +278,9 @@ async function verifyAuthentication(authenticationResponse, options = {}) {
       expectedChallenge: challengeRecord.challenge,
       expectedOrigin: ORIGIN,
       expectedRPID: RP_ID,
-      authenticator: {
-        credentialID: Buffer.from(credential.credentialId, "base64url"),
-        credentialPublicKey: Buffer.from(credential.publicKey, "base64"),
+      credential: {
+        id: credential.credentialId,
+        publicKey: Buffer.from(credential.publicKey, "base64"),
         counter: Number(credential.counter),
         transports: credential.transports,
       },
