@@ -9,7 +9,7 @@ A Go client for creating, retrieving, and cancelling [Stellar Tags](https://stel
 
 ## Requirements
 
-- Go 1.22 or later (Go 1.24+ for the optional `keypairsigner` sub-module)
+- Go 1.22 or later (Go 1.25+ for the optional `keypairsigner` sub-module)
 
 ## Installation
 

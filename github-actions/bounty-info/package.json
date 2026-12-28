@@ -10,12 +10,15 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@actions/core": "^1.11.1"
+    "@actions/core": "^2.0.3"
   },
   "devDependencies": {
     "@vercel/ncc": "^0.38.3"
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "undici": "^6.29.2"
   }
 }

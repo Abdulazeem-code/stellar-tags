@@ -17,11 +17,15 @@
   "author": "",
   "license": "GPL-3.0",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=24.0.0"
   },
   "dependencies": {
+    "@vector-im/matrix-bot-sdk": "^0.12.1",
     "dotenv": "^16.4.7",
-    "matrix-bot-sdk": "^0.8.0",
     "qrcode": "^1.5.4"
+  },
+  "overrides": {
+    "html-to-text": "^10.0.1",
+    "domutils": "^4.1.2"
   }
 }

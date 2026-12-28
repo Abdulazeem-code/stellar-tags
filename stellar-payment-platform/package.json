@@ -79,7 +79,7 @@
     "@prisma/extension-read-replicas": "^0.4.0",
     "@prisma/instrumentation": "^6.19.3",
     "@sentry/node": "^10.68.0",
-    "@simplewebauthn/server": "^10.0.0",
+    "@simplewebauthn/server": "^13.3.2",
     "@stellar/stellar-sdk": "^16.0.1",
     "bad-words": "^3.0.4",
     "bullmq": "5.58.5",
@@ -133,6 +133,7 @@
     "uuid": "$uuid",
     "swagger-jsdoc": {
       "glob": "^15.0.8"
-    }
+    },
+    "axios": "^1.23.0"
   }
 }

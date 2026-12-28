@@ -1,6 +1,6 @@
 'use strict';
 
-const { RichReply } = require('matrix-bot-sdk');
+const { RichReply } = require('@vector-im/matrix-bot-sdk');
 const { parseCommand } = require('./parser');
 const { resolveTag, shortenAddress } = require('./services/federation');
 const { buildSep7PayUri, buildPayLink, validateAmount, parseAsset } = require('./services/sep7');
