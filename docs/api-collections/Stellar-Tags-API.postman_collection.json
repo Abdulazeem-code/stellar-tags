@@ -858,6 +858,87 @@
           ]
         }
       ]
+    },
+    {
+      "name": "SEP-10",
+      "description": "Web authentication. Requires SEP10_SIGNING_SECRET on the server. See docs/sep-10.md.",
+      "item": [
+        {
+          "name": "Discover stellar.toml",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/.well-known/stellar.toml",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "stellar.toml"
+              ]
+            },
+            "description": "Publishes SIGNING_KEY and WEB_AUTH_ENDPOINT."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Challenge",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth?account={{sep10Account}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ],
+              "query": [
+                {
+                  "key": "account",
+                  "value": "{{sep10Account}}"
+                }
+              ]
+            },
+            "description": "Returns { transaction, network_passphrase }. Sign the transaction with the account key."
+          },
+          "response": []
+        },
+        {
+          "name": "Exchange Challenge for Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaction\": \"{{sep10SignedChallenge}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "description": "Returns { token }."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -895,6 +976,18 @@
       "value": "",
       "type": "string",
       "description": "G... address that made stellarSignature."
+    },
+    {
+      "key": "sep10Account",
+      "value": "",
+      "type": "string",
+      "description": "Client G... address to authenticate."
+    },
+    {
+      "key": "sep10SignedChallenge",
+      "value": "",
+      "type": "string",
+      "description": "Challenge transaction XDR after signing it with the account key."
     }
   ]
 }
