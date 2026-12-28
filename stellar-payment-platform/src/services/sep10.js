@@ -102,7 +102,7 @@ async function createSep10Challenge(query, redisClient, env = process.env) {
     memo,
     home_domain: requestedHomeDomain,
     client_domain: clientDomain,
-  } = validateQuery(query);
+  } = parseInput(sep10ChallengeQuerySchema, query);
   if (requestedHomeDomain && requestedHomeDomain !== config.homeDomain) {
     throw invalid('home_domain does not match the configured home domain');
   }
