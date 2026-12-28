@@ -1,6 +1,7 @@
 'use strict';
 
 const { z } = require('zod');
+const { hostname: bareHostname } = require('./sep10Schema');
 
 /**
  * Query schema for SEP-10 `GET /auth`.
@@ -10,16 +11,6 @@ const { z } = require('zod');
  */
 
 const MAX_MEMO_ID = 18446744073709551615n;
-
-const bareHostname = z
-  .string()
-  .trim()
-  .min(1, 'must be a non-empty hostname')
-  .max(253, 'must be at most 253 characters')
-  .regex(
-    /^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))*$/,
-    'must be a bare hostname without scheme, path, port or whitespace',
-  );
 
 const sep10Account = z
   .string({ error: 'account is required' })

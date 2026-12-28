@@ -10,6 +10,7 @@
     "test:coverage": "jest --coverage --forceExit --maxWorkers=2",
     "test:memory": "node --expose-gc node_modules/.bin/jest --forceExit --testPathPattern=memory --globals '{\"gc\":true}'",
     "test:integration": "jest --config jest.integration.config.js",
+    "test:sep10": "node scripts/sep10-conformance.js",
     "test:all": "npm run test && npm run test:integration",
     "test:load": "artillery run artillery.yml",
     "test:load:webhooks": "node scripts/run-webhook-load-test.js",
