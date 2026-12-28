@@ -14,3 +14,9 @@ You can run the same check manually at any time:
 ```bash
 npm --prefix stellar-payment-platform run prisma:validate
 ```
+
+## Vulnerable packages
+
+The **Vulnerable packages** check fails a pull request that adds a runtime dependency with a known vulnerability of moderate severity or higher. Its summary lists each package and the first patched version.
+
+To fix it, update the package and commit the new lockfile. If the package comes in through another dependency, update that dependency first, or use an `overrides` entry in `package.json`. If no fix exists, say so in the pull request so a maintainer can decide.

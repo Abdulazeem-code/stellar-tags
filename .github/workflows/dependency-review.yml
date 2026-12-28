@@ -1,0 +1,32 @@
+name: Dependency review
+
+# Fails a pull request that adds a package version with a known vulnerability.
+# Only packages the pull request adds or changes are checked, so alerts that
+# already exist on main never block unrelated work.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: Vulnerable packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Development-only packages are not blocked: they do not ship, and their
+      # fixes often depend on a tool's own next release. To accept a
+      # vulnerability that has no usable fix, add its ID to `allow-ghsas`.
+      - uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: moderate
+          fail-on-scopes: runtime
+          license-check: false
+          show-patched-versions: true
